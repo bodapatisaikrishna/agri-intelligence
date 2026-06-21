@@ -1,0 +1,15 @@
+{
+  "_meta": {
+    "note": "Simplified process-model crop parameters for an educational/decision-support digital twin. Calibrated to give realistic yield ranges, NOT a substitute for DSSAT/APSIM. Sources: typical FAO-56 / crop-physiology reference values.",
+    "soil_available_water_mm_per_m": {"sandy": 90, "loamy": 140, "clay": 180},
+    "extinction_coeff_k": 0.6
+  },
+  "crops": {
+    "rice":  {"t_base": 10, "gdd_maturity": 1800, "rue_g_per_mj": 2.2, "max_canopy": 0.95, "gdd_canopy_full": 700, "harvest_index": 0.45, "kc_mid": 1.15, "root_depth_m": 0.5, "mad": 0.20, "n_demand_kg_per_t": 18},
+    "wheat": {"t_base": 4,  "gdd_maturity": 1900, "rue_g_per_mj": 2.6, "max_canopy": 0.95, "gdd_canopy_full": 800, "harvest_index": 0.42, "kc_mid": 1.10, "root_depth_m": 1.0, "mad": 0.55, "n_demand_kg_per_t": 25},
+    "maize": {"t_base": 8,  "gdd_maturity": 1600, "rue_g_per_mj": 3.3, "max_canopy": 0.95, "gdd_canopy_full": 650, "harvest_index": 0.50, "kc_mid": 1.20, "root_depth_m": 1.0, "mad": 0.55, "n_demand_kg_per_t": 22},
+    "cotton":{"t_base": 12, "gdd_maturity": 2200, "rue_g_per_mj": 1.8, "max_canopy": 0.90, "gdd_canopy_full": 900, "harvest_index": 0.40, "kc_mid": 1.15, "root_depth_m": 1.2, "mad": 0.65, "n_demand_kg_per_t": 30},
+    "soybeans":{"t_base":10,"gdd_maturity": 1500, "rue_g_per_mj": 1.5, "max_canopy": 0.92, "gdd_canopy_full": 600, "harvest_index": 0.40, "kc_mid": 1.10, "root_depth_m": 0.8, "mad": 0.50, "n_demand_kg_per_t": 60},
+    "default":{"t_base": 8,  "gdd_maturity": 1700, "rue_g_per_mj": 2.2, "max_canopy": 0.92, "gdd_canopy_full": 700, "harvest_index": 0.43, "kc_mid": 1.10, "root_depth_m": 0.8, "mad": 0.50, "n_demand_kg_per_t": 25}
+  }
+}

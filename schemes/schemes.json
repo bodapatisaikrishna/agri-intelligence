@@ -1,0 +1,87 @@
+{
+  "_meta": {
+    "note": "Summaries of major Indian central government agriculture schemes for guidance only. Benefit amounts, premium rates and eligibility rules change over time and vary by state — always confirm on the official portal before acting. Figures reflect widely published scheme parameters.",
+    "country": "India",
+    "categories": {
+      "marginal": "landholding <= 1 ha",
+      "small": "landholding 1-2 ha",
+      "semi_medium": "landholding 2-4 ha",
+      "medium": "landholding 4-10 ha",
+      "large": "landholding > 10 ha"
+    }
+  },
+  "schemes": [
+    {
+      "id": "pm_kisan",
+      "name": "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
+      "benefit": "₹6,000/year income support in three ₹2,000 instalments, paid directly to bank account.",
+      "type": "income_support",
+      "eligibility": {"landholding_required": true, "excludes_income_tax_payers": true},
+      "how_to_apply": "Register at a CSC or the PM-KISAN portal with Aadhaar, bank and land records.",
+      "url": "https://pmkisan.gov.in"
+    },
+    {
+      "id": "pmfby",
+      "name": "PMFBY (Pradhan Mantri Fasal Bima Yojana)",
+      "benefit": "Crop insurance against yield loss. Farmer premium capped at 2% (kharif), 1.5% (rabi) and 5% (commercial/horticultural) of sum insured; rest subsidised.",
+      "type": "insurance",
+      "eligibility": {"needs_crop": true, "wants_insurance": true},
+      "how_to_apply": "Enrol via bank/CSC/insurance company or the PMFBY portal before the cut-off date for the season.",
+      "url": "https://pmfby.gov.in"
+    },
+    {
+      "id": "kcc",
+      "name": "Kisan Credit Card (KCC)",
+      "benefit": "Short-term crop loan up to ₹3 lakh at ~7% interest, effectively ~4% with prompt-repayment subvention.",
+      "type": "credit",
+      "eligibility": {"landholding_required": true, "useful_if_no_kcc": true},
+      "how_to_apply": "Apply at any bank with land records and KYC; PM-KISAN beneficiaries get a simplified route.",
+      "url": "https://www.myscheme.gov.in/schemes/kcc"
+    },
+    {
+      "id": "soil_health_card",
+      "name": "Soil Health Card Scheme",
+      "benefit": "Free soil testing and a card with nutrient status plus crop-wise fertiliser recommendations.",
+      "type": "advisory",
+      "eligibility": {"landholding_required": true},
+      "how_to_apply": "Request through the local agriculture office / Krishi Vigyan Kendra.",
+      "url": "https://soilhealth.dac.gov.in"
+    },
+    {
+      "id": "pmksy",
+      "name": "PMKSY – Per Drop More Crop (micro-irrigation)",
+      "benefit": "Subsidy on drip/sprinkler irrigation — typically 55% for small & marginal farmers and 45% for others.",
+      "type": "subsidy",
+      "eligibility": {"landholding_required": true, "wants_irrigation": true},
+      "how_to_apply": "Apply via the state horticulture/agriculture department or PMKSY portal.",
+      "url": "https://pmksy.gov.in"
+    },
+    {
+      "id": "pkvy",
+      "name": "PKVY (Paramparagat Krishi Vikas Yojana)",
+      "benefit": "Support for organic/cluster farming — assistance of about ₹31,000/ha over 3 years (inputs, certification, marketing).",
+      "type": "subsidy",
+      "eligibility": {"wants_organic": true},
+      "how_to_apply": "Join a farmer cluster through the state agriculture department.",
+      "url": "https://pgsindia-ncof.gov.in"
+    },
+    {
+      "id": "small_farmer_support",
+      "name": "Enhanced support for small & marginal farmers",
+      "benefit": "Higher subsidy slabs on inputs, machinery and irrigation; priority under most central schemes.",
+      "type": "priority",
+      "eligibility": {"category_in": ["marginal", "small"]},
+      "how_to_apply": "Most schemes auto-apply the higher slab when landholding category is verified.",
+      "url": "https://agriwelfare.gov.in"
+    },
+    {
+      "id": "enam",
+      "name": "e-NAM (National Agriculture Market)",
+      "benefit": "Online trading platform for transparent price discovery across mandis; better realisation than local-only sale.",
+      "type": "market_access",
+      "eligibility": {"needs_crop": true},
+      "how_to_apply": "Register at the nearest e-NAM mandi with ID and bank details.",
+      "url": "https://enam.gov.in"
+    }
+  ]
+}

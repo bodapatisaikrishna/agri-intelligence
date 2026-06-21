@@ -1,0 +1,11 @@
+{
+  "model": "LSTM (multi-series, one-step)",
+  "backtest_horizon_months": 24,
+  "n_eval_points": 360,
+  "lstm_mape_pct": 4.93,
+  "lstm_rmse_price": 43.93,
+  "baseline_randomwalk_mape_pct": 4.91,
+  "baseline_seasonal_mape_pct": 23.99,
+  "note": "One-step-ahead, walk-forward over held-out tail. Normalisation fit on train portion only. Commodity prices are near random-walk; the random-walk MAPE is the bar to beat.",
+  "beats_random_walk": false
+}

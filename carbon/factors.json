@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "note": "Emission factors are published reference values (IPCC / literature) in kg CO2-equivalent per unit. They are estimates for guidance; actual footprints vary by region, energy mix and practice. Carbon-credit values are indicative and depend on the certification standard and market.",
+    "unit": "kg CO2e per unit"
+  },
+  "emission_factors": {
+    "nitrogen_kg":   {"factor": 5.0,  "unit": "kg N",     "basis": "fertiliser production + field N2O (~1% N, GWP-weighted)"},
+    "phosphate_kg":  {"factor": 1.0,  "unit": "kg P2O5",  "basis": "fertiliser production"},
+    "potash_kg":     {"factor": 0.6,  "unit": "kg K2O",   "basis": "fertiliser production"},
+    "diesel_litre":  {"factor": 2.68, "unit": "litre",    "basis": "diesel combustion (machinery)"},
+    "electricity_kwh": {"factor": 0.71, "unit": "kWh",    "basis": "India grid average (pumping)"},
+    "pesticide_kg":  {"factor": 16.0, "unit": "kg a.i.",  "basis": "pesticide manufacture (active ingredient)"}
+  },
+  "credit": {
+    "price_per_tco2e_usd": 8.0,
+    "practices": {
+      "reduced_tillage":     {"tco2e_per_ha_per_year": 0.35, "desc": "Reduced/zero tillage builds soil carbon."},
+      "cover_cropping":      {"tco2e_per_ha_per_year": 0.50, "desc": "Cover crops sequester carbon and cut erosion."},
+      "organic_amendment":   {"tco2e_per_ha_per_year": 0.60, "desc": "Compost/FYM raises soil organic carbon."},
+      "efficient_irrigation":{"tco2e_per_ha_per_year": 0.20, "desc": "Drip/AWD cuts pumping energy and methane (rice)."},
+      "agroforestry":        {"tco2e_per_ha_per_year": 1.50, "desc": "Trees on farm boundaries sequester carbon."}
+    }
+  },
+  "water_footprint_note": "Water footprint here is the season irrigation volume per tonne of produce (m3/t); lower is better. Rain-fed water is not counted as a footprint."
+}

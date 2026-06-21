@@ -1,0 +1,36 @@
+{
+  "_meta": {
+    "note": "Recommended nutrient requirements (kg/ha of elemental N, P2O5, K2O) are general agronomic reference values for medium-fertility soils. Always refine with a local soil test and extension advice. Costs are rough INR per kg of product and vary by market.",
+    "units": "kg/ha of N, P2O5, K2O",
+    "products": {
+      "Urea": {"contains": "N", "fraction": 0.46, "cost_per_kg": 6.5},
+      "DAP": {"contains": "P2O5", "fraction": 0.46, "n_fraction": 0.18, "cost_per_kg": 27.0},
+      "MOP": {"contains": "K2O", "fraction": 0.60, "cost_per_kg": 17.0}
+    },
+    "organic": "Farmyard manure (FYM) ~5 t/ha supplies ~25-30 kg N plus P, K and organic carbon; vermicompost and green manures (dhaincha, sunhemp) are good supplements.",
+    "default": {"N": 100, "P2O5": 50, "K2O": 50}
+  },
+  "rice":        {"N": 100, "P2O5": 50, "K2O": 50, "splits": ["50% N basal", "25% N at tillering", "25% N at panicle initiation"]},
+  "maize":       {"N": 120, "P2O5": 60, "K2O": 40, "splits": ["1/3 N basal", "1/3 N at knee-high", "1/3 N at tasseling"]},
+  "wheat":       {"N": 120, "P2O5": 60, "K2O": 40, "splits": ["50% N basal", "50% N at first irrigation (CRI stage)"]},
+  "cotton":      {"N": 100, "P2O5": 50, "K2O": 50, "splits": ["basal P,K + 1/3 N", "1/3 N at squaring", "1/3 N at flowering"]},
+  "chickpea":    {"N": 20,  "P2O5": 50, "K2O": 20, "splits": ["full N,P,K basal (legume fixes most N)"]},
+  "kidneybeans": {"N": 25,  "P2O5": 50, "K2O": 25, "splits": ["full basal"]},
+  "pigeonpeas":  {"N": 25,  "P2O5": 50, "K2O": 25, "splits": ["full basal"]},
+  "mothbeans":   {"N": 15,  "P2O5": 40, "K2O": 20, "splits": ["full basal"]},
+  "mungbean":    {"N": 20,  "P2O5": 40, "K2O": 20, "splits": ["full basal"]},
+  "blackgram":   {"N": 20,  "P2O5": 40, "K2O": 20, "splits": ["full basal"]},
+  "lentil":      {"N": 20,  "P2O5": 40, "K2O": 20, "splits": ["full basal"]},
+  "banana":      {"N": 200, "P2O5": 60, "K2O": 300, "splits": ["split into 4-6 applications over the crop cycle"]},
+  "mango":       {"N": 100, "P2O5": 50, "K2O": 100, "splits": ["split before flowering and after fruit set"]},
+  "grapes":      {"N": 100, "P2O5": 50, "K2O": 120, "splits": ["split post-pruning and during berry growth"]},
+  "watermelon":  {"N": 100, "P2O5": 50, "K2O": 50,  "splits": ["basal + 2-3 top-dressings"]},
+  "muskmelon":   {"N": 100, "P2O5": 50, "K2O": 50,  "splits": ["basal + 2-3 top-dressings"]},
+  "apple":       {"N": 70,  "P2O5": 35, "K2O": 70,  "splits": ["split in spring and early summer"]},
+  "orange":      {"N": 120, "P2O5": 50, "K2O": 60,  "splits": ["split 2-3 times through the season"]},
+  "papaya":      {"N": 200, "P2O5": 100, "K2O": 200, "splits": ["split bimonthly"]},
+  "coconut":     {"N": 50,  "P2O5": 30, "K2O": 120, "splits": ["split twice yearly per palm basis"]},
+  "coffee":      {"N": 100, "P2O5": 40, "K2O": 120, "splits": ["split with monsoon and post-monsoon"]},
+  "jute":        {"N": 40,  "P2O5": 20, "K2O": 20,  "splits": ["basal + top-dress at 6-7 weeks"]},
+  "pomegranate": {"N": 100, "P2O5": 50, "K2O": 100, "splits": ["split 2-3 times per year"]}
+}

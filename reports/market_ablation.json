@@ -1,0 +1,15 @@
+{
+  "n_eval_points": 360,
+  "mape_pct": {
+    "level_lstm": 5.15,
+    "return_lstm_anchored": 4.89,
+    "random_walk": 4.91,
+    "seasonal": 23.99
+  },
+  "diebold_mariano_return_vs_randomwalk": {
+    "dm_stat": -0.967,
+    "p_value": 0.334,
+    "interpretation": "no significant difference"
+  },
+  "note": "Ablation: predicting price levels directly is far worse than predicting anchored log-returns, which matches the random walk (not significantly different)."
+}

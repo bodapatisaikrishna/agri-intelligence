@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "note": "FAO-56 style reference values. Crop coefficients (Kc) by growth stage, effective root depth (m) and Maximum Allowable Depletion (MAD, fraction of available water) are general references — refine with local data and a soil-moisture sensor. ET0 and rainfall are pulled live from Open-Meteo.",
+    "soil_available_water_mm_per_m": {"sandy": 90, "loamy": 140, "clay": 180},
+    "effective_rainfall_factor": 0.8
+  },
+  "crops": {
+    "rice":        {"kc": {"initial": 1.05, "mid": 1.20, "late": 0.90}, "root_depth_m": 0.5, "mad": 0.20},
+    "maize":       {"kc": {"initial": 0.40, "mid": 1.20, "late": 0.60}, "root_depth_m": 1.0, "mad": 0.55},
+    "wheat":       {"kc": {"initial": 0.40, "mid": 1.15, "late": 0.40}, "root_depth_m": 1.2, "mad": 0.55},
+    "cotton":      {"kc": {"initial": 0.35, "mid": 1.18, "late": 0.60}, "root_depth_m": 1.2, "mad": 0.65},
+    "chickpea":    {"kc": {"initial": 0.40, "mid": 1.00, "late": 0.35}, "root_depth_m": 0.8, "mad": 0.50},
+    "banana":      {"kc": {"initial": 0.50, "mid": 1.10, "late": 1.00}, "root_depth_m": 0.6, "mad": 0.35},
+    "sugarcane":   {"kc": {"initial": 0.40, "mid": 1.25, "late": 0.75}, "root_depth_m": 1.5, "mad": 0.65},
+    "tomato":      {"kc": {"initial": 0.60, "mid": 1.15, "late": 0.80}, "root_depth_m": 0.8, "mad": 0.40},
+    "potato":      {"kc": {"initial": 0.50, "mid": 1.15, "late": 0.75}, "root_depth_m": 0.5, "mad": 0.35},
+    "soybean":     {"kc": {"initial": 0.40, "mid": 1.15, "late": 0.50}, "root_depth_m": 0.9, "mad": 0.50},
+    "groundnut":   {"kc": {"initial": 0.40, "mid": 1.15, "late": 0.60}, "root_depth_m": 0.7, "mad": 0.50},
+    "default":     {"kc": {"initial": 0.45, "mid": 1.10, "late": 0.65}, "root_depth_m": 0.8, "mad": 0.50}
+  }
+}

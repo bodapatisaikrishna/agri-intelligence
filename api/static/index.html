@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AgriIntelligence — AI Farming Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070b09;
+    --panel: rgba(255,255,255,0.045);
+    --panel2: rgba(255,255,255,0.06);
+    --accent: #34d399; --accent2: #10b981; --lime: #a3e635;
+    --text: #eaf3ee; --muted: #90a89c;
+    --border: rgba(255,255,255,0.09); --bar: #34d399;
+    --glass-shadow: 0 18px 50px -20px rgba(0,0,0,0.7);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; font-family: "Inter", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    color: var(--text); min-height: 100vh; padding: 0 18px 48px;
+    background: var(--bg); position: relative; overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Layered ambient gradient mesh */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(900px 500px at 12% -8%, rgba(52,211,153,0.16), transparent 60%),
+      radial-gradient(820px 520px at 92% 4%, rgba(163,230,53,0.10), transparent 58%),
+      radial-gradient(1000px 700px at 50% 120%, rgba(16,185,129,0.12), transparent 60%),
+      linear-gradient(180deg, #070b09 0%, #060a08 100%);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap { max-width: 1140px; margin: 0 auto; }
+
+  /* ---------- Hero header ---------- */
+  .hero { display: flex; align-items: center; justify-content: space-between;
+    gap: 20px; padding: 40px 4px 26px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 16px; }
+  .logo { width: 54px; height: 54px; flex: none; border-radius: 16px; font-size: 28px;
+    display: grid; place-items: center;
+    background: linear-gradient(140deg, rgba(52,211,153,0.9), rgba(16,185,129,0.75));
+    box-shadow: 0 10px 30px -8px rgba(52,211,153,0.6), inset 0 1px 0 rgba(255,255,255,0.4); }
+  header h1 { margin: 0; font-family: "Sora", sans-serif; font-size: 30px; font-weight: 800;
+    letter-spacing: -0.02em; line-height: 1.05;
+    background: linear-gradient(100deg, #eafff5 0%, #6ee7b7 55%, #a3e635 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  header h1 span { -webkit-text-fill-color: transparent; opacity: .92; }
+  header p { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 560px; }
+  .status { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px;
+    font-weight: 600; color: #b9f5dc; padding: 8px 14px; border-radius: 999px;
+    background: rgba(52,211,153,0.10); border: 1px solid rgba(52,211,153,0.28); white-space: nowrap; }
+  .status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent);
+    box-shadow: 0 0 0 0 rgba(52,211,153,0.6); animation: pulse 2s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(52,211,153,0.55);} 70%{box-shadow:0 0 0 7px rgba(52,211,153,0);} 100%{box-shadow:0 0 0 0 rgba(52,211,153,0);} }
+
+  /* ---------- Tab nav (sticky glass) ---------- */
+  .tabs { display: flex; gap: 7px; margin: 0 -18px 24px; padding: 12px 18px;
+    position: sticky; top: 0; z-index: 20; overflow-x: auto; scrollbar-width: none;
+    background: rgba(7,11,9,0.72); backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    border-bottom: 1px solid var(--border); }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { padding: 9px 15px; border-radius: 11px; border: 1px solid transparent;
+    background: rgba(255,255,255,0.04); color: var(--muted); cursor: pointer;
+    font-weight: 600; font-size: 13.5px; white-space: nowrap; transition: all .18s ease; }
+  .tab:hover { color: var(--text); background: rgba(255,255,255,0.08); transform: translateY(-1px); }
+  .tab.active { color: #052016; border-color: transparent;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    box-shadow: 0 8px 22px -8px rgba(52,211,153,0.7); }
+
+  /* ---------- Layout & cards ---------- */
+  .grid { display: grid; grid-template-columns: 1fr 1.12fr; gap: 22px; }
+  @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } .hero { padding-top: 28px; } header h1 { font-size: 25px; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 20px; padding: 24px; position: relative;
+    backdrop-filter: blur(14px) saturate(130%); -webkit-backdrop-filter: blur(14px) saturate(130%);
+    box-shadow: var(--glass-shadow);
+    transition: border-color .25s ease, transform .25s ease, box-shadow .25s ease;
+  }
+  .card::before { content: ""; position: absolute; inset: 0; border-radius: 20px; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,255,255,0.06), transparent 28%); }
+  .card:hover { border-color: rgba(52,211,153,0.28); transform: translateY(-2px); }
+  .card h2 { margin: 0 0 18px; font-family: "Sora", sans-serif; font-size: 13px; color: #cfe6da;
+    font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+  label { display: block; font-size: 12.5px; color: var(--muted); margin: 0 0 5px; font-weight: 500; }
+  .field { margin-bottom: 15px; }
+  input[type=number], input[type=text], input[type=date], select {
+    width: 100%; padding: 11px 13px; border-radius: 11px; font-size: 14.5px; font-family: inherit;
+    background: rgba(0,0,0,0.25); border: 1px solid var(--border); color: var(--text);
+    transition: border-color .18s, box-shadow .18s, background .18s;
+  }
+  input:focus, select:focus { outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(52,211,153,0.16); background: rgba(0,0,0,0.35); }
+  input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; vertical-align: -2px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+  button {
+    width: 100%; padding: 12px 16px; margin-top: 6px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    color: #042016; font-weight: 700; font-size: 14.5px; font-family: inherit; cursor: pointer;
+    letter-spacing: .01em; position: relative; overflow: hidden;
+    box-shadow: 0 10px 26px -10px rgba(52,211,153,0.75);
+    transition: transform .15s ease, box-shadow .2s ease, filter .2s ease;
+  }
+  button:hover { transform: translateY(-2px); filter: brightness(1.06);
+    box-shadow: 0 16px 34px -12px rgba(52,211,153,0.85); }
+  button:active { transform: translateY(0); }
+  button:disabled { opacity: .5; cursor: not-allowed; box-shadow: none; transform: none; }
+  .preset { background: rgba(255,255,255,0.05); color: var(--accent);
+    border: 1px solid var(--border); box-shadow: none;
+    width: auto; padding: 7px 14px; margin: 0 8px 8px 0; font-size: 12px; font-weight: 600; }
+  .preset:hover { background: rgba(52,211,153,0.12); }
+  .rec { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 14px;
+    padding: 16px; margin-bottom: 13px; animation: fadeUp .4s ease both; }
+  .rec-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .crop { font-size: 18px; font-weight: 700; text-transform: capitalize; font-family: "Sora", sans-serif; }
+  .crop .rank { color: var(--accent); font-size: 13px; margin-right: 6px; font-weight: 700; }
+  .conf { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .drivers { margin-top: 12px; }
+  .driver { display: grid; grid-template-columns: 90px 1fr 56px; align-items: center;
+    gap: 9px; font-size: 12px; margin: 5px 0; }
+  .driver .name { color: var(--muted); }
+  .track { background: rgba(0,0,0,0.35); border-radius: 5px; height: 9px; position: relative; overflow: hidden; }
+  .fill { position: absolute; top: 0; height: 100%; border-radius: 5px; transition: width .5s cubic-bezier(.22,1,.36,1); }
+  .fill.pos { background: linear-gradient(90deg, var(--accent2), var(--lime)); }
+  .fill.neg { background: linear-gradient(90deg, #ef4444, #f87171); }
+  .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .placeholder { color: var(--muted); font-size: 14px; padding: 8px 0; }
+  .meta { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 34px; text-align: center;
+    padding-top: 20px; border-top: 1px solid var(--border); line-height: 1.8; }
+  .panel { display: none; } .panel.active { display: block; animation: fadeUp .45s ease both; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .drop { border: 2px dashed var(--border); border-radius: 16px; padding: 32px; text-align: center;
+    color: var(--muted); cursor: pointer; transition: all .2s ease; background: rgba(255,255,255,0.02); }
+  .drop:hover { border-color: var(--accent); background: rgba(52,211,153,0.06); color: var(--text); }
+  .preview { max-width: 100%; border-radius: 12px; margin-top: 14px; }
+  .sev-track { background: rgba(0,0,0,0.35); height: 13px; border-radius: 7px; overflow: hidden; margin-top: 5px; }
+  .sev-fill { height: 100%; background: linear-gradient(90deg, var(--lime), #facc15, #f87171); transition: width .5s ease; }
+  .treat { font-size: 13px; line-height: 1.7; }
+  .treat b { color: var(--text); } .treat .lbl { color: var(--accent); font-weight: 600; }
+  .disclaimer { color: var(--muted); font-size: 11px; margin-top: 12px; font-style: italic; opacity: .85; }
+  .badge { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 11px;
+    font-weight: 700; text-transform: uppercase; letter-spacing: .05em; border: 1px solid transparent; }
+  .badge.low { background: rgba(34,197,94,0.16); color: #86efac; border-color: rgba(34,197,94,0.3); }
+  .badge.moderate { background: rgba(250,204,21,0.14); color: #fde047; border-color: rgba(250,204,21,0.3); }
+  .badge.high { background: rgba(249,115,22,0.16); color: #fdba74; border-color: rgba(249,115,22,0.3); }
+  .badge.severe { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+  .alert { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 13px;
+    padding: 14px; margin-bottom: 11px; animation: fadeUp .4s ease both; }
+  .alert .atype { font-weight: 700; text-transform: capitalize; margin-left: 8px; }
+  .alert .arec { color: var(--muted); font-size: 12px; margin-top: 6px; line-height: 1.55; }
+  .big { font-size: 38px; font-weight: 800; color: var(--accent); font-family: "Sora", sans-serif;
+    letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .band { color: var(--muted); font-size: 13px; margin-top: 5px; line-height: 1.5; }
+  .wgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 12px 0; }
+  .wday { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 2px; text-align: center; font-size: 10px; transition: transform .15s ease; }
+  .wday:hover { transform: translateY(-2px); border-color: rgba(52,211,153,0.3); }
+  .wday .d { color: var(--muted); } .wday .t { font-weight: 700; font-size: 12px; margin: 2px 0; }
+  /* Custom scrollbars */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(52,211,153,0.4); background-clip: padding-box; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="brand">
+      <div class="logo">🌿</div>
+      <div>
+        <h1>Agri<span>Intelligence</span></h1>
+        <p>An explainable AI platform for precision farming — crop, disease, weather, yield, market &amp; more, all in one place.</p>
+      </div>
+    </div>
+    <div class="status"><span class="dot"></span> 13 modules live</div>
+  </header>
+  <div class="tabs">
+    <div class="tab active" data-tab="dashboard">📋 Dashboard</div>
+    <div class="tab" data-tab="twin">🛰️ Digital Twin</div>
+    <div class="tab" data-tab="crop">🌱 Crop</div>
+    <div class="tab" data-tab="disease">🔬 Disease</div>
+    <div class="tab" data-tab="weather">🌦️ Weather</div>
+    <div class="tab" data-tab="irrigation">💧 Irrigation</div>
+    <div class="tab" data-tab="yield">📈 Yield</div>
+    <div class="tab" data-tab="fertilizer">🧪 Fertilizer</div>
+    <div class="tab" data-tab="profit">💰 Profit</div>
+    <div class="tab" data-tab="market">📊 Market</div>
+    <div class="tab" data-tab="schemes">🏛️ Schemes</div>
+    <div class="tab" data-tab="carbon">🌱 Sustainability</div>
+    <div class="tab" data-tab="assistant">💬 Assistant</div>
+  </div>
+  <div class="panel active" id="panel-dashboard">
+  <div class="card">
+    <h2>Farm Dashboard
+      <span style="float:right">
+        <button class="drole active" data-role="farmer" style="width:auto;padding:5px 12px;font-size:12px;margin:0">Farmer</button>
+        <button class="drole" data-role="gov" style="width:auto;padding:5px 12px;font-size:12px;margin:0;background:var(--panel2);color:var(--muted)">Government</button>
+      </span>
+    </h2>
+    <div id="role-farmer">
+      <div class="row">
+        <div class="field"><label>Latitude</label><input type="number" id="dLat" value="17.38" step="any"></div>
+        <div class="field"><label>Longitude</label><input type="number" id="dLon" value="78.48" step="any"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Crop</label><input type="text" id="dCrop" value="rice"></div>
+        <div class="field"><label>Area (ha)</label><input type="number" id="dArea" value="2" step="any"></div>
+      </div>
+      <button id="godash">Build Farm Overview</button>
+      <div id="dashout" style="margin-top:16px"><p class="placeholder">Build a consolidated snapshot across all modules.</p></div>
+    </div>
+    <div id="role-gov" style="display:none">
+      <button id="gogov">Load Regional Analytics</button>
+      <div id="govout" style="margin-top:16px"><p class="placeholder">Aggregate yield &amp; price analytics from real datasets.</p></div>
+    </div>
+  </div>
+  </div>
+  <div class="panel" id="panel-twin">
+  <div class="grid">
+    <div class="card">
+      <h2>Scenario Setup</h2>
+      <div class="field"><label>Crop</label><select id="tCrop"></select></div>
+      <div class="row">
+        <div class="field"><label>Latitude</label><input type="number" id="tLat" value="17.38" step="any"></div>
+        <div class="field"><label>Longitude</label><input type="number" id="tLon" value="78.48" step="any"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Sowing date (past)</label><input type="date" id="tSow" value="2023-06-15"></div>
+        <div class="field"><label>Season days</label><input type="number" id="tDays" value="130"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Fertilizer N (kg/ha)</label><input type="number" id="tN" value="120" step="any"></div>
+        <div class="field"><label>Irrigation</label><select id="tIrr">
+          <option value="rainfed">Rainfed</option><option value="deficit">Deficit</option>
+          <option value="full" selected>Full</option></select></div>
+      </div>
+      <button id="gotwin">Run Simulation</button>
+      <button id="gotwincmp" style="margin-top:8px;background:var(--panel2);color:var(--accent);border:1px solid var(--border)">Compare Strategies</button>
+      <div class="meta">Simulates a real past season from historical weather.</div>
+    </div>
+    <div class="card">
+      <h2>Twin Output</h2>
+      <div id="tresults"><p class="placeholder">Run a scenario to see crop growth &amp; yield.</p></div>
+    </div>
+  </div>
+  </div>
+  <div class="panel" id="panel-crop">
+  <div class="grid">
+    <div class="card">
+      <h2>Soil &amp; Climate Inputs</h2>
+      <div style="margin-bottom:12px">
+        <button class="preset" data-preset="rice">Rice example</button>
+        <button class="preset" data-preset="apple">Apple example</button>
+      </div>
+      <div class="row">
+        <div class="field"><label>Nitrogen (N)</label><input type="number" id="N" value="90" step="any"></div>
+        <div class="field"><label>Phosphorus (P)</label><input type="number" id="P" value="42" step="any"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Potassium (K)</label><input type="number" id="K" value="43" step="any"></div>
+        <div class="field"><label>Soil pH</label><input type="number" id="ph" value="6.5" step="any"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Temperature (°C)</label><input type="number" id="temperature" value="20.9" step="any"></div>
+        <div class="field"><label>Humidity (%)</label><input type="number" id="humidity" value="82" step="any"></div>
+      </div>
+      <div class="field"><label>Rainfall (mm)</label><input type="number" id="rainfall" value="202.9" step="any"></div>
+      <button id="go">Recommend Crops</button>
+    </div>
+    <div class="card">
+      <h2>Recommendations</h2>
+      <div id="results"><p class="placeholder">Results will appear here.</p></div>
+      <div class="meta" id="meta"></div>
+    </div>
+  </div>
+  </div>
+  <div class="panel" id="panel-disease">
+  <div class="grid">
+    <div class="card">
+      <h2>Leaf Image</h2>
+      <div class="drop" id="drop">Click to choose a leaf photo (or drag &amp; drop)</div>
+      <input type="file" id="imgfile" accept="image/*" style="display:none">
+      <img id="preview" class="preview" style="display:none">
+      <button id="godisease" style="margin-top:14px" disabled>Diagnose</button>
+    </div>
+    <div class="card">
+      <h2>Diagnosis</h2>
+      <div id="dresults"><p class="placeholder">Upload a leaf image to diagnose.</p></div>
+    </div>
+  </div>
+  </div>
+  <div class="panel" id="panel-weather">
+  <div class="grid">
+    <div class="card">
+      <h2>Location</h2>
+      <div class="row">
+        <div class="field"><label>Latitude</label><input type="number" id="lat" value="17.38" step="any"></div>
+        <div class="field"><label>Longitude</label><input type="number" id="lon" value="78.48" step="any"></div>
+      </div>
+      <div class="field"><label>Forecast days</label><input type="number" id="wdays" value="7" min="1" max="16"></div>
+      <button id="goweather">Get Forecast &amp; Risks</button>
+      <div class="meta">Powered by Open-Meteo (free, no key).</div>
+    </div>
+    <div class="card">
+      <h2>Forecast &amp; Risk Alerts</h2>
+      <div id="wresults"><p class="placeholder">Enter a location to see the forecast.</p></div>
+    </div>
+  </div>
+  </div>
+  <div class="panel" id="panel-irrigation">
+  <div class="grid">
+    <div class="card">
+      <h2>Field &amp; Crop</h2>
+      <div class="field"><label>Crop</label><input type="text" id="iCrop" value="rice"></div>
+      <div class="row">
+        <div class="field"><label>Latitude</label><input type="number" id="iLat" value="17.38" step="any"></div>
+        <div class="field"><label>Longitude</label><input type="number" id="iLon" value="78.48" step="any"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Area (ha)</label><input type="number" id="iArea" value="1" step="any"></div>
+        <div class="field"><label>Days</label><input type="number" id="iDays" value="7" min="1" max="14"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Stage</label><select id="iStage"><option>initial</option><option selected>mid</option><option>late</option></select></div>
+        <div class="field"><label>Soil</label><select id="iSoil"><option>sandy</option><option selected>loamy</option><option>clay</option></select></div>
+      </div>
+      <button id="goirr">Build Schedule</button>
+    </div>
+    <div class="card">
+      <h2>Irrigation Schedule</h2>
+      <div id="iresults"><p class="placeholder">Enter field details for a schedule.</p></div>
+    </div>
+  </div>
+  </div>
+  <div class="panel" id="panel-yield">
+  <div class="grid">
+    <div class="card">
+      <h2>Yield Inputs</h2>
+      <div class="field"><label>Country</label><select id="yArea"></select></div>
+      <div class="field"><label>Crop</label><select id="yItem"></select></div>
+      <div class="row">
+        <div class="field"><label>Year</label><input type="number" id="yYear" value="2013"></div>
+        <div class="field"><label>Avg temp (°C)</label><input type="number" id="yTemp" value="25" step="any"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Rainfall (mm/yr)</label><input type="number" id="yRain" value="1100" step="any"></div>
+        <div class="field"><label>Pesticides (t)</label><input type="number" id="yPest" value="75000" step="any"></div>
+      </div>
+      <button id="goyield">Predict Yield</button>
+    </div>
+    <div class="card">
+      <h2>Predicted Yield</h2>
+      <div id="yresults"><p class="placeholder">Fill inputs to predict yield.</p></div>
+    </div>
+  </div>
+  </div>
+  <div class="panel" id="panel-fertilizer">
+  <div class="grid">
+    <div class="card">
+      <h2>Soil Test &amp; Crop</h2>
+      <div class="field"><label>Crop</label><select id="fCrop"></select></div>
+      <div class="field"><label>Field size (ha)</label><input type="number" id="fArea" value="2" step="any"></div>
+      <div class="row">
+        <div class="field"><label>Soil N (kg/ha)</label><input type="number" id="fN" value="30" step="any"></div>
+        <div class="field"><label>Soil P₂O₅ (kg/ha)</label><input type="number" id="fP" value="15" step="any"></div>
+      </div>
+      <div class="field"><label>Soil K₂O (kg/ha)</label><input type="number" id="fK" value="20" step="any"></div>
+      <button id="gofert">Recommend Fertilizer</button>
+    </div>
+    <div class="card">
+      <h2>Fertilizer Plan</h2>
+      <div id="fresults"><p class="placeholder">Enter soil test values to get a plan.</p></div>
+    </div>
+  </div>
+  </div>
+  <div class="panel" id="panel-profit">
+  <div class="grid">
+    <div class="card">
+      <h2>Economics</h2>
+      <div class="row">
+        <div class="field"><label>Field size (ha)</label><input type="number" id="pArea" value="2" step="any"></div>
+        <div class="field"><label>Price (₹/ton)</label><input type="number" id="pPrice" value="22000" step="any"></div>
+      </div>
+      <div class="field"><label>Expected yield (t/ha)</label><input type="number" id="pYield" value="3.16" step="any"></div>
+      <div class="meta" style="margin-bottom:10px">Costs use indicative per-ha defaults (editable in API).</div>
+      <button id="goprofit">Analyze Profit</button>
+    </div>
+    <div class="card">
+      <h2>Profitability</h2>
+      <div id="presults"><p class="placeholder">Fill inputs to analyze.</p></div>
+    </div>
+  </div>
+  </div>
+  <div class="panel" id="panel-market">
+  <div class="grid">
+    <div class="card">
+      <h2>Commodity &amp; Horizon</h2>
+      <div class="field"><label>Commodity</label><select id="mCom"></select></div>
+      <div class="row">
+        <div class="field"><label>Months ahead</label><input type="number" id="mMonths" value="6" min="1" max="12"></div>
+        <div class="field"><label>Storage %/mo</label><input type="number" id="mStore" value="1" step="any"></div>
+      </div>
+      <button id="gomarket">Forecast Price</button>
+      <div class="meta">World Bank reference prices. 1-mo accuracy ≈ random-walk; value is timing.</div>
+    </div>
+    <div class="card">
+      <h2>Forecast &amp; Decision</h2>
+      <div id="mresults"><p class="placeholder">Pick a commodity to forecast.</p></div>
+    </div>
+  </div>
+  </div>
+  <div class="panel" id="panel-schemes">
+  <div class="grid">
+    <div class="card">
+      <h2>Farmer Profile</h2>
+      <div class="row">
+        <div class="field"><label>Landholding (ha)</label><input type="number" id="sLand" value="0.8" step="any"></div>
+        <div class="field"><label>Crop (optional)</label><input type="text" id="sCrop" value="rice"></div>
+      </div>
+      <label style="margin-top:6px">Interests / status</label>
+      <div style="font-size:13px;line-height:2;margin-top:4px">
+        <label style="display:inline"><input type="checkbox" id="sIns"> Want crop insurance</label><br>
+        <label style="display:inline"><input type="checkbox" id="sIrr"> Planning irrigation</label><br>
+        <label style="display:inline"><input type="checkbox" id="sOrg"> Interested in organic</label><br>
+        <label style="display:inline"><input type="checkbox" id="sKcc"> Already have KCC</label><br>
+        <label style="display:inline"><input type="checkbox" id="sTax"> Income-tax payer</label>
+      </div>
+      <button id="goschemes" style="margin-top:12px">Find Eligible Schemes</button>
+    </div>
+    <div class="card">
+      <h2>Eligible Schemes</h2>
+      <div id="sresults"><p class="placeholder">Enter your profile to find schemes.</p></div>
+    </div>
+  </div>
+  </div>
+  <div class="panel" id="panel-carbon">
+  <div class="grid">
+    <div class="card">
+      <h2>Farm Inputs (per season)</h2>
+      <div class="row">
+        <div class="field"><label>Area (ha)</label><input type="number" id="cArea" value="2" step="any"></div>
+        <div class="field"><label>Yield (t/ha)</label><input type="number" id="cYield" value="4" step="any"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Nitrogen (kg)</label><input type="number" id="cN" value="200" step="any"></div>
+        <div class="field"><label>P₂O₅ (kg)</label><input type="number" id="cP" value="100" step="any"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>K₂O (kg)</label><input type="number" id="cK" value="100" step="any"></div>
+        <div class="field"><label>Diesel (L)</label><input type="number" id="cDiesel" value="120" step="any"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label>Pump elec. (kWh)</label><input type="number" id="cElec" value="800" step="any"></div>
+        <div class="field"><label>Irrigation (m³)</label><input type="number" id="cIrr" value="9000" step="any"></div>
+      </div>
+      <label style="margin-top:6px">Regenerative practices</label>
+      <div style="font-size:12px;line-height:1.9;margin-top:4px">
+        <label style="display:inline"><input type="checkbox" class="cprac" value="reduced_tillage"> Reduced tillage</label>
+        <label style="display:inline;margin-left:8px"><input type="checkbox" class="cprac" value="cover_cropping"> Cover crops</label><br>
+        <label style="display:inline"><input type="checkbox" class="cprac" value="efficient_irrigation"> Efficient irrigation</label>
+        <label style="display:inline;margin-left:8px"><input type="checkbox" class="cprac" value="agroforestry"> Agroforestry</label>
+      </div>
+      <button id="gocarbon" style="margin-top:12px">Assess Sustainability</button>
+    </div>
+    <div class="card">
+      <h2>Footprint &amp; Score</h2>
+      <div id="cresults"><p class="placeholder">Enter farm inputs to assess.</p></div>
+    </div>
+  </div>
+  </div>
+  <div class="panel" id="panel-assistant">
+  <div class="card">
+    <h2>Farmer Assistant <span style="font-weight:400;color:var(--muted);font-size:12px">— ask in any language; it can call the platform's models</span></h2>
+    <div id="chatlog" style="min-height:200px;max-height:420px;overflow-y:auto;margin-bottom:12px"></div>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="chatin" placeholder="e.g. వరికి ఎరువు ఎంత వేయాలి? / Best time to sell wheat?"
+        style="flex:1" onkeydown="if(event.key==='Enter')document.getElementById('chatsend').click()">
+      <button id="chatsend" style="width:auto;padding:10px 18px">Send</button>
+    </div>
+    <div class="disclaimer">Uses an external LLM (key via NVIDIA_API_KEY). Free-tier endpoint may be slow/rate-limited.</div>
+  </div>
+  </div>
+  <footer>Crop RF 99.5% · Disease EfficientNet 96.5% · Yield LightGBM R²0.97 · Market LSTM · Weather Open-Meteo · Assistant LLM · rules: Fertilizer/Profit/Schemes · XAI: SHAP &amp; Grad-CAM</footer>
+</div>
+<script>
+const PRESETS = {
+  rice:  {N:90, P:42, K:43, temperature:20.9, humidity:82, ph:6.5, rainfall:202.9},
+  apple: {N:20, P:130, K:200, temperature:22, humidity:92, ph:5.9, rainfall:110},
+};
+const FIELDS = ["N","P","K","temperature","humidity","ph","rainfall"];
+document.querySelectorAll(".preset").forEach(b =>
+  b.onclick = () => { const p = PRESETS[b.dataset.preset];
+    FIELDS.forEach(f => document.getElementById(f).value = p[f]); });
+
+function bar(v, max) {
+  const pct = max ? Math.min(100, Math.abs(v) / max * 100) : 0;
+  const cls = v >= 0 ? "pos" : "neg";
+  const side = v >= 0 ? "left:50%;width:" + (pct/2) + "%" : "right:50%;width:" + (pct/2) + "%";
+  return `<div class="track"><div class="fill ${cls}" style="${side}"></div></div>`;
+}
+
+document.getElementById("go").onclick = async () => {
+  const payload = {}; FIELDS.forEach(f => payload[f] = parseFloat(document.getElementById(f).value));
+  const res = document.getElementById("results");
+  res.innerHTML = '<p class="placeholder">Predicting…</p>';
+  try {
+    const r = await fetch("/predict?top_k=5", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload) });
+    const data = await r.json();
+    const maxAbs = Math.max(...data.recommendations.flatMap(
+      rec => rec.explanation.top_drivers.map(d => Math.abs(d.shap_value))));
+    res.innerHTML = data.recommendations.map(rec => `
+      <div class="rec">
+        <div class="rec-head">
+          <span class="crop"><span class="rank">#${rec.rank}</span>${rec.crop}</span>
+          <span class="conf">${(rec.confidence*100).toFixed(1)}%</span>
+        </div>
+        <div class="drivers">
+          ${rec.explanation.top_drivers.slice(0,5).map(d => `
+            <div class="driver">
+              <span class="name">${d.feature}</span>
+              ${bar(d.shap_value, maxAbs)}
+              <span class="val">${d.shap_value.toFixed(3)}</span>
+            </div>`).join("")}
+        </div>
+      </div>`).join("");
+    document.getElementById("meta").textContent = "Model: " + data.model;
+  } catch (e) {
+    res.innerHTML = '<p class="placeholder">Error: ' + e + '</p>';
+  }
+};
+
+// --- Tabs ---
+document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll(".panel").forEach(x => x.classList.remove("active"));
+  t.classList.add("active");
+  document.getElementById("panel-" + t.dataset.tab).classList.add("active");
+});
+
+// --- Disease detection ---
+const drop = document.getElementById("drop");
+const imgfile = document.getElementById("imgfile");
+const preview = document.getElementById("preview");
+const goDisease = document.getElementById("godisease");
+let chosenFile = null;
+
+drop.onclick = () => imgfile.click();
+drop.ondragover = e => { e.preventDefault(); drop.style.borderColor = "var(--accent)"; };
+drop.ondragleave = () => drop.style.borderColor = "var(--border)";
+drop.ondrop = e => { e.preventDefault(); handleFile(e.dataTransfer.files[0]); };
+imgfile.onchange = () => handleFile(imgfile.files[0]);
+
+function handleFile(f) {
+  if (!f) return;
+  chosenFile = f;
+  preview.src = URL.createObjectURL(f);
+  preview.style.display = "block";
+  goDisease.disabled = false;
+  drop.textContent = f.name;
+}
+
+goDisease.onclick = async () => {
+  if (!chosenFile) return;
+  const out = document.getElementById("dresults");
+  out.innerHTML = '<p class="placeholder">Analysing…</p>';
+  const fd = new FormData(); fd.append("file", chosenFile);
+  try {
+    const r = await fetch("/predict-disease?top_k=3", { method: "POST", body: fd });
+    if (!r.ok) { const e = await r.json();
+      out.innerHTML = '<p class="placeholder">' + (e.detail || r.status) + '</p>'; return; }
+    const d = await r.json();
+    const t = d.treatment || {};
+    const heat = d.explanation.heatmap_png_base64;
+    out.innerHTML = `
+      <div class="rec">
+        <div class="rec-head">
+          <span class="crop">${d.top_prediction.label}</span>
+          <span class="conf">${(d.top_prediction.confidence*100).toFixed(1)}%</span>
+        </div>
+        <div style="margin-top:10px;font-size:13px;color:var(--muted)">Severity (approx.): ${d.severity.estimated_percent}%</div>
+        <div class="sev-track"><div class="sev-fill" style="width:${d.severity.estimated_percent}%"></div></div>
+        ${t.chemical ? `<div class="treat" style="margin-top:12px">
+            <div><span class="lbl">Pathogen:</span> ${t.pathogen||"-"}</div>
+            <div><span class="lbl">Chemical:</span> ${t.chemical}</div>
+            <div><span class="lbl">Organic:</span> ${t.organic}</div>
+            <div><span class="lbl">Est. cost:</span> ~${t.est_cost_per_acre} ${t.currency||""}/acre</div>
+          </div>` : `<div class="treat" style="margin-top:12px;color:var(--accent)">${t.message||"Healthy."}</div>`}
+      </div>
+      ${heat ? `<div class="rec"><div style="font-size:12px;color:var(--muted);margin-bottom:6px">
+        Grad-CAM — where the model looked</div>
+        <img class="preview" src="data:image/png;base64,${heat}"></div>` : ""}
+      <div class="disclaimer">${d.disclaimer||""}</div>`;
+  } catch (e) {
+    out.innerHTML = '<p class="placeholder">Error: ' + e + '</p>';
+  }
+};
+
+// --- Weather ---
+document.getElementById("goweather").onclick = async () => {
+  const out = document.getElementById("wresults");
+  out.innerHTML = '<p class="placeholder">Fetching forecast…</p>';
+  const lat = document.getElementById("lat").value, lon = document.getElementById("lon").value;
+  const days = document.getElementById("wdays").value;
+  try {
+    const r = await fetch(`/weather?lat=${lat}&lon=${lon}&days=${days}`);
+    if (!r.ok) { const e = await r.json(); out.innerHTML = '<p class="placeholder">'+(e.detail||r.status)+'</p>'; return; }
+    const d = await r.json();
+    const wd = d.daily;
+    out.innerHTML = `
+      <div style="margin-bottom:6px">Overall risk: <span class="badge ${d.overall_risk}">${d.overall_risk}</span></div>
+      <div class="wgrid">${wd.dates.map((dt,i)=>`
+        <div class="wday"><div class="d">${dt.slice(5)}</div>
+          <div class="t">${Math.round(wd.temp_max_c[i])}°/${Math.round(wd.temp_min_c[i])}°</div>
+          <div class="d">${wd.precip_mm[i]}mm</div></div>`).join("")}</div>
+      ${d.alerts.map(a=>`<div class="alert">
+          <span class="badge ${a.level}">${a.level}</span>
+          <span class="atype">${a.type.replace(/_/g," ")}</span>
+          <div style="font-size:13px;margin-top:4px">${a.detail}</div>
+          <div class="arec">→ ${a.recommendation}</div></div>`).join("")}
+      <div class="disclaimer">Source: ${d.source}</div>`;
+  } catch (e) { out.innerHTML = '<p class="placeholder">Error: '+e+'</p>'; }
+};
+
+// --- Irrigation ---
+document.getElementById("goirr").onclick = async () => {
+  const out = document.getElementById("iresults");
+  out.innerHTML = '<p class="placeholder">Computing water balance…</p>';
+  const q = new URLSearchParams({
+    crop: document.getElementById("iCrop").value,
+    lat: document.getElementById("iLat").value, lon: document.getElementById("iLon").value,
+    area_ha: document.getElementById("iArea").value, days: document.getElementById("iDays").value,
+    stage: document.getElementById("iStage").value, soil_type: document.getElementById("iSoil").value });
+  try {
+    const r = await fetch("/irrigation-schedule?" + q.toString());
+    if (!r.ok) { const e = await r.json(); out.innerHTML='<p class="placeholder">'+(e.detail||r.status)+'</p>'; return; }
+    const d = await r.json();
+    out.innerHTML = `
+      <div class="rec">
+        <div class="big" style="font-size:26px">${d.total_irrigation_liters.toLocaleString()} L</div>
+        <div class="band">${d.total_irrigation_mm} mm over ${d.forecast_days} days · ${d.irrigation_events} irrigation events</div>
+        <div class="band" style="color:var(--accent)">💧 ${d.water_saved_vs_naive_pct}% saved vs naive daily watering</div>
+      </div>
+      <div class="rec">${d.daily_plan.map(e=>`
+        <div class="driver" style="grid-template-columns:74px 1fr 110px">
+          <span style="font-size:12px;color:var(--muted)">${e.date.slice(5)}</span>
+          <span style="font-size:12px">ETc ${e.etc_mm} · depl ${e.depletion_mm}mm</span>
+          <span class="val" style="color:${e.irrigate?'var(--accent)':'var(--muted)'};font-size:12px">${e.irrigate?'💧 '+e.irrigation_mm+'mm':'—'}</span>
+        </div>`).join("")}</div>
+      <div class="disclaimer">${d.explanation.method} ${d.disclaimer}</div>`;
+  } catch (e) { out.innerHTML = '<p class="placeholder">Error: '+e+'</p>'; }
+};
+
+// --- Yield ---
+async function loadYieldOptions() {
+  try {
+    const r = await fetch("/yield-options"); if (!r.ok) return;
+    const d = await r.json();
+    const areaSel = document.getElementById("yArea"), itemSel = document.getElementById("yItem");
+    d.countries.forEach(c => { const o=document.createElement("option"); o.value=o.textContent=c;
+      if(c==="India") o.selected=true; areaSel.appendChild(o); });
+    d.crops.forEach(c => { const o=document.createElement("option"); o.value=o.textContent=c;
+      if(c==="Rice, paddy") o.selected=true; itemSel.appendChild(o); });
+  } catch (e) {}
+}
+loadYieldOptions();
+
+document.getElementById("goyield").onclick = async () => {
+  const out = document.getElementById("yresults");
+  out.innerHTML = '<p class="placeholder">Predicting…</p>';
+  const payload = {
+    Area: document.getElementById("yArea").value,
+    Item: document.getElementById("yItem").value,
+    Year: parseInt(document.getElementById("yYear").value),
+    average_rain_fall_mm_per_year: parseFloat(document.getElementById("yRain").value),
+    pesticides_tonnes: parseFloat(document.getElementById("yPest").value),
+    avg_temp: parseFloat(document.getElementById("yTemp").value),
+  };
+  try {
+    const r = await fetch("/predict-yield", { method:"POST",
+      headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+    if (!r.ok) { const e = await r.json(); out.innerHTML = '<p class="placeholder">'+(e.detail||r.status)+'</p>'; return; }
+    const d = await r.json();
+    const maxAbs = Math.max(...d.explanation.top_drivers.map(x=>Math.abs(x.shap_value_t_ha)));
+    out.innerHTML = `
+      <div class="rec">
+        <div class="big">${d.expected_yield_t_ha} t/ha</div>
+        <div class="band">Likely range: ${d.worst_case_t_ha} – ${d.best_case_t_ha} t/ha (10–90%)</div>
+        <div class="drivers" style="margin-top:14px">
+          ${d.explanation.top_drivers.map(x=>`
+            <div class="driver"><span class="name">${x.feature}</span>
+              ${bar(x.shap_value_t_ha, maxAbs)}
+              <span class="val">${x.shap_value_t_ha.toFixed(2)}</span></div>`).join("")}
+        </div>
+      </div>
+      <div class="disclaimer">${d.disclaimer}</div>`;
+  } catch (e) { out.innerHTML = '<p class="placeholder">Error: '+e+'</p>'; }
+};
+
+// --- Fertilizer ---
+async function loadFertCrops() {
+  try { const r = await fetch("/fertilizer-crops"); if(!r.ok) return;
+    const d = await r.json(); const sel=document.getElementById("fCrop");
+    d.crops.forEach(c=>{const o=document.createElement("option");o.value=o.textContent=c;
+      if(c==="rice")o.selected=true;sel.appendChild(o);});
+  } catch(e){}
+}
+loadFertCrops();
+
+document.getElementById("gofert").onclick = async () => {
+  const out = document.getElementById("fresults");
+  out.innerHTML = '<p class="placeholder">Calculating…</p>';
+  const payload = { crop:document.getElementById("fCrop").value,
+    area_ha:parseFloat(document.getElementById("fArea").value),
+    soil_n:parseFloat(document.getElementById("fN").value),
+    soil_p2o5:parseFloat(document.getElementById("fP").value),
+    soil_k2o:parseFloat(document.getElementById("fK").value) };
+  try {
+    const r = await fetch("/recommend-fertilizer",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const d = await r.json();
+    const def = d.nutrient_deficit_kg_ha;
+    out.innerHTML = `
+      <div class="rec">
+        <div style="font-size:12px;color:var(--muted)">Nutrient deficit (kg/ha)</div>
+        <div style="margin:6px 0 12px">N <b>${def.N}</b> · P₂O₅ <b>${def.P2O5}</b> · K₂O <b>${def.K2O}</b></div>
+        ${d.fertilizer_plan.length ? d.fertilizer_plan.map(p=>`
+          <div class="driver" style="grid-template-columns:70px 1fr 90px">
+            <span class="crop" style="font-size:15px">${p.product}</span>
+            <span style="color:var(--muted);font-size:13px">${p.dose_kg_per_ha} kg/ha · ${p.total_kg} kg total</span>
+            <span class="val">₹${p.est_cost}</span></div>`).join("")
+          : '<div style="color:var(--accent)">Soil already meets requirements — no fertilizer needed.</div>'}
+        ${d.total_est_cost ? `<div style="margin-top:10px;font-weight:700">Total: ₹${d.total_est_cost}</div>`:""}
+      </div>
+      <div class="rec"><div style="font-size:12px;color:var(--muted);margin-bottom:4px">Timing</div>
+        <div class="treat">${d.application_timing.map(t=>"• "+t).join("<br>")}</div>
+        <div class="arec" style="margin-top:8px">🌿 ${d.organic_alternative}</div></div>
+      <div class="disclaimer">${d.disclaimer}</div>`;
+  } catch (e) { out.innerHTML = '<p class="placeholder">Error: '+e+'</p>'; }
+};
+
+// --- Profit ---
+document.getElementById("goprofit").onclick = async () => {
+  const out = document.getElementById("presults");
+  out.innerHTML = '<p class="placeholder">Analyzing…</p>';
+  const payload = { area_ha:parseFloat(document.getElementById("pArea").value),
+    price_per_ton:parseFloat(document.getElementById("pPrice").value),
+    expected_yield_t_ha:parseFloat(document.getElementById("pYield").value) };
+  try {
+    const r = await fetch("/analyze-profit",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const d = await r.json();
+    const col = d.net_profit>=0 ? "var(--accent)" : "#f87171";
+    out.innerHTML = `
+      <div class="rec">
+        <div style="font-size:12px;color:var(--muted)">Net profit</div>
+        <div class="big" style="color:${col}">₹${d.net_profit.toLocaleString()}</div>
+        <div class="band">ROI ${d.roi_percent}% · margin ${d.profit_margin_percent}%</div>
+      </div>
+      <div class="rec">
+        <div class="driver" style="grid-template-columns:1fr 90px"><span>Revenue</span><span class="val">₹${d.revenue.toLocaleString()}</span></div>
+        <div class="driver" style="grid-template-columns:1fr 90px"><span>Total cost</span><span class="val">₹${d.total_cost.toLocaleString()}</span></div>
+        ${d.cost_breakdown.map(c=>`<div class="driver" style="grid-template-columns:1fr 90px">
+          <span style="color:var(--muted);font-size:12px;text-transform:capitalize">&nbsp;&nbsp;${c.item}</span>
+          <span class="val" style="font-size:12px;color:var(--muted)">₹${c.total_cost.toLocaleString()}</span></div>`).join("")}
+        <div class="driver" style="grid-template-columns:1fr 90px;margin-top:6px"><span style="font-size:12px">Break-even yield</span><span class="val" style="font-size:12px">${d.break_even_yield_t_ha} t/ha</span></div>
+        <div class="driver" style="grid-template-columns:1fr 90px"><span style="font-size:12px">Break-even price</span><span class="val" style="font-size:12px">₹${d.break_even_price_per_ton}/t</span></div>
+      </div>
+      <div class="disclaimer">${d.disclaimer}</div>`;
+  } catch (e) { out.innerHTML = '<p class="placeholder">Error: '+e+'</p>'; }
+};
+
+// --- Market ---
+async function loadCommodities() {
+  try { const r = await fetch("/market-commodities"); if(!r.ok) return;
+    const d = await r.json(); const sel=document.getElementById("mCom");
+    d.commodities.forEach(c=>{const o=document.createElement("option");o.value=o.textContent=c;
+      if(c==="Wheat")o.selected=true;sel.appendChild(o);});
+  } catch(e){}
+}
+loadCommodities();
+
+document.getElementById("gomarket").onclick = async () => {
+  const out = document.getElementById("mresults");
+  out.innerHTML = '<p class="placeholder">Forecasting…</p>';
+  const com = document.getElementById("mCom").value;
+  const months = document.getElementById("mMonths").value;
+  const store = document.getElementById("mStore").value;
+  try {
+    const r = await fetch(`/forecast-price?commodity=${encodeURIComponent(com)}&months=${months}&storage_cost_pct_per_month=${store}`);
+    if (!r.ok) { const e = await r.json(); out.innerHTML='<p class="placeholder">'+(e.detail||r.status)+'</p>'; return; }
+    const d = await r.json();
+    const sell = d.decision.action === "store";
+    const maxP = Math.max(...d.forecast.map(p=>p.high));
+    const minP = Math.min(d.current_price, ...d.forecast.map(p=>p.low));
+    const rng = maxP - minP || 1;
+    const y = v => 110 - (v - minP) / rng * 100;
+    const pts = [{month:d.as_of,price:d.current_price}].concat(d.forecast);
+    const xstep = 320 / (pts.length - 1);
+    const line = pts.map((p,i)=>`${i*xstep},${y(p.price)}`).join(" ");
+    const band = d.forecast.map((p,i)=>`${(i+1)*xstep},${y(p.high)}`).join(" ") + " " +
+      d.forecast.slice().reverse().map((p,i)=>`${(d.forecast.length-i)*xstep},${y(p.low)}`).join(" ");
+    out.innerHTML = `
+      <div class="rec">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div><div style="font-size:12px;color:var(--muted)">Current (${d.as_of})</div>
+            <div class="big" style="font-size:26px">$${d.current_price}</div></div>
+          <span class="badge ${sell?'high':'low'}">${d.decision.action.replace('_',' ')}</span>
+        </div>
+        <svg viewBox="0 0 320 120" style="width:100%;height:120px;margin-top:8px">
+          <polygon points="${band}" fill="rgba(74,222,128,0.12)"/>
+          <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        </svg>
+        <div class="band">Best: <b>$${d.best_selling_price}</b> in ${d.best_selling_month}
+          · horizon change ${d.expected_change_pct_over_horizon}%</div>
+      </div>
+      <div class="rec"><div class="arec">${d.decision.rationale}</div></div>
+      <div class="disclaimer">${d.explanation.note}</div>`;
+  } catch (e) { out.innerHTML = '<p class="placeholder">Error: '+e+'</p>'; }
+};
+
+// --- Schemes ---
+document.getElementById("goschemes").onclick = async () => {
+  const out = document.getElementById("sresults");
+  out.innerHTML = '<p class="placeholder">Checking eligibility…</p>';
+  const payload = {
+    landholding_ha: parseFloat(document.getElementById("sLand").value),
+    crop: document.getElementById("sCrop").value || null,
+    wants_insurance: document.getElementById("sIns").checked,
+    wants_irrigation: document.getElementById("sIrr").checked,
+    wants_organic: document.getElementById("sOrg").checked,
+    has_kcc: document.getElementById("sKcc").checked,
+    is_income_tax_payer: document.getElementById("sTax").checked };
+  try {
+    const r = await fetch("/eligible-schemes",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const d = await r.json();
+    out.innerHTML = `
+      <div style="margin-bottom:10px">Category: <b style="text-transform:capitalize">${d.profile.category}</b>
+        · <span class="conf">${d.eligible_count}</span> schemes matched</div>
+      ${d.eligible_schemes.map(s=>`
+        <div class="alert">
+          <a href="${s.url}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;text-decoration:none">${s.name} ↗</a>
+          <div style="font-size:13px;margin-top:4px">${s.benefit}</div>
+          <div class="arec">✓ ${s.why_eligible} · ${s.how_to_apply}</div>
+        </div>`).join("")}
+      <div class="disclaimer">${d.disclaimer}</div>`;
+  } catch (e) { out.innerHTML = '<p class="placeholder">Error: '+e+'</p>'; }
+};
+
+// --- Digital Twin ---
+async function loadTwinCrops() {
+  try { const r = await fetch("/twin/crops"); if(!r.ok) return;
+    const d = await r.json(); const sel=document.getElementById("tCrop");
+    d.crops.forEach(c=>{const o=document.createElement("option");o.value=o.textContent=c;
+      if(c==="maize")o.selected=true;sel.appendChild(o);});
+  } catch(e){}
+}
+loadTwinCrops();
+
+function twinPayload() {
+  return { crop:document.getElementById("tCrop").value,
+    lat:parseFloat(document.getElementById("tLat").value),
+    lon:parseFloat(document.getElementById("tLon").value),
+    sowing_date:document.getElementById("tSow").value,
+    season_days:parseInt(document.getElementById("tDays").value),
+    fertilizer_n_kg_ha:parseFloat(document.getElementById("tN").value),
+    irrigation_strategy:document.getElementById("tIrr").value };
+}
+
+document.getElementById("gotwin").onclick = async () => {
+  const out = document.getElementById("tresults");
+  out.innerHTML = '<p class="placeholder">Simulating season…</p>';
+  try {
+    const r = await fetch("/twin/simulate",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify(twinPayload())});
+    if(!r.ok){const e=await r.json();out.innerHTML='<p class="placeholder">'+(e.detail||r.status)+'</p>';return;}
+    const d = await r.json();
+    const tr = d.trajectory;
+    const maxB = Math.max(...tr.map(t=>t.biomass_t_ha))||1;
+    const xs = 320/(tr.length-1||1);
+    const bline = tr.map((t,i)=>`${i*xs},${110-t.biomass_t_ha/maxB*100}`).join(" ");
+    const wline = tr.map((t,i)=>`${i*xs},${110-t.water_stress*100}`).join(" ");
+    out.innerHTML = `
+      <div class="rec">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div><div style="font-size:12px;color:var(--muted)">Predicted yield</div>
+            <div class="big">${d.predicted_yield_t_ha} t/ha</div></div>
+          <span class="badge ${d.maturity_reached?'low':'moderate'}">${d.maturity_reached?'matured':'season cut short'}</span>
+        </div>
+        <div class="band">Biomass ${d.final_biomass_t_ha} t/ha · ${d.season_days_simulated} days ·
+          irrigation ${d.total_irrigation_mm}mm · ${d.water_stress_days} stress days</div>
+        <svg viewBox="0 0 320 120" style="width:100%;height:120px;margin-top:8px">
+          <polyline points="${bline}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+          <polyline points="${wline}" fill="none" stroke="#f87171" stroke-width="1" stroke-dasharray="3"/>
+        </svg>
+        <div style="font-size:11px;color:var(--muted)">— biomass (green) · water-stress factor (red dashed)</div>
+      </div>
+      <div class="disclaimer">${d.method}</div>`;
+  } catch (e) { out.innerHTML = '<p class="placeholder">Error: '+e+'</p>'; }
+};
+
+document.getElementById("gotwincmp").onclick = async () => {
+  const out = document.getElementById("tresults");
+  out.innerHTML = '<p class="placeholder">Comparing strategies…</p>';
+  const p = twinPayload();
+  try {
+    const r = await fetch("/twin/compare",{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({crop:p.crop,lat:p.lat,lon:p.lon,sowing_date:p.sowing_date,season_days:p.season_days})});
+    if(!r.ok){const e=await r.json();out.innerHTML='<p class="placeholder">'+(e.detail||r.status)+'</p>';return;}
+    const d = await r.json();
+    const maxY = Math.max(...d.scenarios.map(s=>s.predicted_yield_t_ha))||1;
+    out.innerHTML = `
+      <div class="rec"><b>Strategy comparison (same weather)</b>
+        <div style="margin-top:8px">${d.scenarios.map(s=>`
+          <div class="driver" style="grid-template-columns:140px 1fr 60px">
+            <span style="font-size:12px;color:var(--muted)">${s.label}</span>
+            <div class="track"><div class="fill pos" style="left:0;width:${s.predicted_yield_t_ha/maxY*100}%"></div></div>
+            <span class="val" style="font-size:12px">${s.predicted_yield_t_ha}</span></div>`).join("")}</div>
+        <div class="band" style="margin-top:8px">Best: <b>${d.best}</b></div></div>
+      <div class="disclaimer">${d.note}</div>`;
+  } catch (e) { out.innerHTML = '<p class="placeholder">Error: '+e+'</p>'; }
+};
+
+// --- Dashboard ---
+document.querySelectorAll(".drole").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".drole").forEach(x=>{x.classList.remove("active");
+    x.style.background="var(--panel2)";x.style.color="var(--muted)";});
+  b.classList.add("active"); b.style.background="var(--accent)"; b.style.color="#06210f";
+  const gov = b.dataset.role === "gov";
+  document.getElementById("role-farmer").style.display = gov?"none":"block";
+  document.getElementById("role-gov").style.display = gov?"block":"none";
+});
+
+function kpiCard(label, val, color) {
+  return `<div style="background:var(--panel2);border:1px solid var(--border);border-radius:10px;
+    padding:12px;text-align:center"><div style="font-size:11px;color:var(--muted)">${label}</div>
+    <div style="font-size:20px;font-weight:800;color:${color||'var(--text)'};text-transform:capitalize">${val}</div></div>`;
+}
+
+document.getElementById("godash").onclick = async () => {
+  const out = document.getElementById("dashout");
+  out.innerHTML = '<p class="placeholder">Aggregating modules…</p>';
+  const payload = { lat:parseFloat(document.getElementById("dLat").value),
+    lon:parseFloat(document.getElementById("dLon").value),
+    crop:document.getElementById("dCrop").value, area_ha:parseFloat(document.getElementById("dArea").value) };
+  try {
+    const r = await fetch("/dashboard/farm",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const d = await r.json();
+    const k = d.kpis;
+    const riskCol = {low:"var(--accent)",moderate:"#facc15",high:"#fb923c",severe:"#f87171"}[k.weather_risk]||"var(--text)";
+    out.innerHTML = `
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px">
+        ${kpiCard("Weather risk", k.weather_risk||"-", riskCol)}
+        ${kpiCard("Irrigation 7d", (k.irrigation_mm_7d??"-")+" mm")}
+        ${kpiCard("Price signal", (k.price_decision||"-").replace("_"," "))}
+        ${kpiCard("Schemes", k.eligible_schemes??"-", "var(--accent)")}
+      </div>
+      <div class="rec"><b>Priority alerts</b><div class="treat" style="margin-top:6px">${d.priority_alerts.map(a=>"• "+a).join("<br>")}</div></div>
+      ${d.sections.market&&!d.sections.market.error&&d.sections.market.commodity?`<div class="rec">
+        <b>Market — ${d.sections.market.commodity}</b>
+        <div class="treat">Current $${d.sections.market.current_price} · best month ${d.sections.market.best_selling_month}
+        · 6m ${d.sections.market.expected_change_pct}% → <span class="conf">${d.sections.market.decision.replace("_"," ")}</span></div></div>`:""}
+      ${d.sections.schemes&&d.sections.schemes.top?`<div class="rec"><b>Top schemes</b>
+        <div class="treat" style="margin-top:6px">${d.sections.schemes.top.map(s=>"🏛️ "+s).join("<br>")}</div></div>`:""}
+      ${d.sections.irrigation&&!d.sections.irrigation.error?`<div class="rec"><b>Irrigation</b>
+        <div class="treat">${d.sections.irrigation.events_next_7d} events, ${d.sections.irrigation.total_liters?.toLocaleString()} L,
+        saves ${d.sections.irrigation.water_saved_vs_naive_pct}% vs naive</div></div>`:""}`;
+  } catch (e) { out.innerHTML = '<p class="placeholder">Error: '+e+'</p>'; }
+};
+
+document.getElementById("gogov").onclick = async () => {
+  const out = document.getElementById("govout");
+  out.innerHTML = '<p class="placeholder">Loading analytics…</p>';
+  try {
+    const r = await fetch("/dashboard/region-stats");
+    const d = await r.json();
+    const maxY = Math.max(...d.avg_yield_by_crop_t_ha.map(x=>x.avg_yield_t_ha));
+    out.innerHTML = `
+      <div class="rec"><b>Avg yield by crop (${d.yield_year}, ${d.n_countries} countries)</b>
+        <div style="margin-top:8px">${d.avg_yield_by_crop_t_ha.map(x=>`
+          <div class="driver" style="grid-template-columns:130px 1fr 60px">
+            <span style="font-size:12px;color:var(--muted)">${x.crop}</span>
+            <div class="track"><div class="fill pos" style="left:0;width:${x.avg_yield_t_ha/maxY*100}%"></div></div>
+            <span class="val" style="font-size:12px">${x.avg_yield_t_ha}</span></div>`).join("")}</div></div>
+      <div class="rec"><b>Price outlook (6-month)</b>
+        <div style="margin-top:8px">${d.price_outlook.filter(p=>!p.error).map(p=>`
+          <div class="driver" style="grid-template-columns:110px 1fr 70px">
+            <span style="font-size:12px;color:var(--muted)">${p.commodity}</span>
+            <span style="font-size:12px;color:${p.outlook_6m_pct>=0?'var(--accent)':'#f87171'}">${p.outlook_6m_pct>0?'+':''}${p.outlook_6m_pct}%</span>
+            <span class="val" style="font-size:11px">${p.signal.replace('_',' ')}</span></div>`).join("")}</div></div>
+      <div class="disclaimer">${d.note}</div>`;
+  } catch (e) { out.innerHTML = '<p class="placeholder">Error: '+e+'</p>'; }
+};
+
+// --- Sustainability ---
+document.getElementById("gocarbon").onclick = async () => {
+  const out = document.getElementById("cresults");
+  out.innerHTML = '<p class="placeholder">Calculating footprint…</p>';
+  const practices = [...document.querySelectorAll(".cprac:checked")].map(c=>c.value);
+  const payload = {
+    area_ha: parseFloat(document.getElementById("cArea").value),
+    yield_t_ha: parseFloat(document.getElementById("cYield").value),
+    nitrogen_kg: parseFloat(document.getElementById("cN").value),
+    phosphate_kg: parseFloat(document.getElementById("cP").value),
+    potash_kg: parseFloat(document.getElementById("cK").value),
+    diesel_litre: parseFloat(document.getElementById("cDiesel").value),
+    electricity_kwh: parseFloat(document.getElementById("cElec").value),
+    irrigation_m3: parseFloat(document.getElementById("cIrr").value),
+    practices };
+  try {
+    const r = await fetch("/sustainability",{method:"POST",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const d = await r.json();
+    const idxCol = d.sustainability_index>=55?"var(--accent)":d.sustainability_index>=35?"#facc15":"#f87171";
+    const maxE = Math.max(...d.emission_breakdown.map(b=>b.emissions_kg_co2e));
+    out.innerHTML = `
+      <div class="rec">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div><div style="font-size:12px;color:var(--muted)">Sustainability index</div>
+            <div class="big" style="color:${idxCol}">${d.sustainability_index}<span style="font-size:16px;color:var(--muted)">/100</span></div></div>
+          <span class="badge ${d.sustainability_index>=55?'low':d.sustainability_index>=35?'moderate':'severe'}">${d.rating}</span>
+        </div>
+        <div class="band">${d.total_emissions_kg_co2e} kg CO₂e total · ${d.carbon_intensity_kg_co2e_per_tonne} kg/t
+          ${d.water_footprint_m3_per_tonne?'· '+d.water_footprint_m3_per_tonne+' m³/t water':''}</div>
+      </div>
+      <div class="rec"><div style="font-size:12px;color:var(--muted);margin-bottom:6px">Emission sources</div>
+        ${d.emission_breakdown.map(b=>`
+          <div class="driver" style="grid-template-columns:120px 1fr 70px">
+            <span style="font-size:12px;color:var(--muted)">${b.source.replace('_kg','').replace('_',' ')}</span>
+            ${bar(b.emissions_kg_co2e, maxE)}
+            <span class="val" style="font-size:12px">${b.emissions_kg_co2e}</span></div>`).join("")}
+      </div>
+      ${d.carbon_credit.potential_tco2e_per_year>0?`<div class="rec">
+        <div style="font-size:12px;color:var(--muted)">Carbon credit potential</div>
+        <div style="font-weight:700;color:var(--accent)">${d.carbon_credit.potential_tco2e_per_year} tCO₂e/yr ≈ $${d.carbon_credit.indicative_value_usd_per_year}/yr</div></div>`:""}
+      <div class="rec"><div style="font-size:12px;color:var(--muted);margin-bottom:4px">Top recommendations</div>
+        <div class="treat">${d.recommendations.map(r=>"🌿 "+r.description).join("<br>")}</div></div>
+      <div class="disclaimer">${d.disclaimer}</div>`;
+  } catch (e) { out.innerHTML = '<p class="placeholder">Error: '+e+'</p>'; }
+};
+
+// --- Assistant chat ---
+const chatHistory = [];
+function addMsg(role, text, tool) {
+  const log = document.getElementById("chatlog");
+  const mine = role === "user";
+  const div = document.createElement("div");
+  div.style.cssText = `margin:6px 0;text-align:${mine?'right':'left'}`;
+  div.innerHTML = `<span style="display:inline-block;max-width:85%;padding:9px 13px;border-radius:12px;
+    background:${mine?'var(--accent)':'var(--panel2)'};color:${mine?'#06210f':'var(--text)'};
+    font-size:14px;text-align:left;white-space:pre-wrap">${text}</span>${
+    tool?`<div style="font-size:10px;color:var(--muted);margin-top:2px">🔧 used ${tool}</div>`:""}`;
+  log.appendChild(div); log.scrollTop = log.scrollHeight;
+}
+document.getElementById("chatsend").onclick = async () => {
+  const inp = document.getElementById("chatin");
+  const msg = inp.value.trim(); if (!msg) return;
+  addMsg("user", msg); inp.value = "";
+  const thinking = document.createElement("div");
+  thinking.id = "thinking"; thinking.className = "placeholder";
+  thinking.textContent = "Thinking… (free-tier LLM can take a while)";
+  document.getElementById("chatlog").appendChild(thinking);
+  try {
+    const r = await fetch("/assistant", { method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({ message: msg, history: chatHistory }) });
+    thinking.remove();
+    const d = await r.json();
+    if (!r.ok) { addMsg("assistant", "⚠️ " + (d.detail || r.status)); return; }
+    addMsg("assistant", d.reply, d.tool_used);
+    chatHistory.push({role:"user",content:msg},{role:"assistant",content:d.reply});
+  } catch (e) { const t=document.getElementById("thinking"); if(t)t.remove();
+    addMsg("assistant", "⚠️ " + e); }
+};
+</script>
+</body>
+</html>

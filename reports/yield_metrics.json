@@ -1,0 +1,13 @@
+{
+  "model": "lightgbm quantile (q10/q50/q90)",
+  "target": "hg/ha_yield",
+  "test_r2": 0.9708,
+  "test_mae_hg_ha": 5761.3,
+  "test_rmse_hg_ha": 14554.4,
+  "test_mae_t_ha": 0.576,
+  "n_train": 22593,
+  "n_test": 5649,
+  "n_countries": 101,
+  "n_crops": 10,
+  "note": "Test split held out from fitting. Yield in hg/ha; t/ha = hg/ha / 10000."
+}

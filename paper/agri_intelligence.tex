@@ -1,0 +1,539 @@
+%% AgriIntelligence --- IEEE manuscript (IEEEtran journal class).
+%% For IEEE Access camera-ready, replace the class with {ieeeaccess} if the
+%% ieeeaccess.cls/.bst files are available; IEEEtran[journal] is used here for
+%% portability and compiles with a standard TeX Live installation.
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+\begin{document}
+
+\title{AgriIntelligence: An Explainable, Multi-Module AI Platform Unifying
+Agronomy, Computer Vision, Forecasting, and Conversational Orchestration for
+Precision Farming}
+
+\author{
+\IEEEauthorblockN{First Author, Second Author, and Third Author}
+\thanks{Manuscript prepared 2026. (\textit{Corresponding author: First Author.})}
+\thanks{The authors are with the Department of XXX, XXX University,
+City, Country (e-mail: author@example.edu).}
+\thanks{Source code, trained-model artifacts, datasets, and the full test suite
+are available in the project repository.}
+}
+
+\markboth{IEEE Access (Preprint Manuscript)}{AgriIntelligence: An Explainable Multi-Module Platform}
+
+\maketitle
+
+\begin{abstract}
+Digital agriculture tools are typically fragmented into single-purpose,
+often black-box services, which limits their utility for end-to-end farm
+decision making. We present \emph{AgriIntelligence}, an explainable agricultural
+intelligence platform that unifies thirteen decision modules---crop
+recommendation, leaf-disease diagnosis, weather risk, FAO-56 irrigation
+scheduling, yield prediction, fertilizer optimization, profit analysis,
+commodity-price forecasting, sustainability accounting, a weather-driven digital
+twin, a government-scheme eligibility engine, role dashboards, and a tool-calling
+conversational assistant---behind a single service with a unified web client.
+Each predictive model is trained on public datasets and evaluated under a
+leakage-free protocol, and every inference is accompanied by an explanation:
+SHAP attributions for the tabular models and Grad-CAM saliency for the vision
+model. On held-out test data the crop recommender attains 99.55\% accuracy, the
+EfficientNet-B0 disease classifier 96.53\% accuracy (16 classes), and the
+LightGBM quantile yield model a coefficient of determination of 0.97. We report
+results honestly: our LSTM price forecaster attains 4.93\% mean absolute
+percentage error, statistically indistinguishable from a random-walk baseline
+(4.91\%; Diebold-Mariano $p{=}0.33$); an ablation shows that anchoring the
+forecast on log-returns is what prevents the learner from degrading. A corruption
+study further reveals that the disease classifier, despite 96.5\% clean accuracy,
+collapses to 10.1\% under blur, quantifying the laboratory-to-field domain gap
+that the literature warns of. Single-module inference latency is under 250~ms on
+CPU. The contribution is not a new model but a \emph{reproducible, explainable
+integration}: 68 automated tests, a single-image containerized deployment,
+continuous integration, and an LLM assistant that grounds its answers by invoking
+the platform's own models as tools. We detail the architecture, methodology, and an explicit account of
+limitations to support reproducible research in integrated farm intelligence.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Precision agriculture, explainable AI, machine learning, deep learning, crop
+recommendation, plant disease detection, yield prediction, time-series
+forecasting, large language models, reproducibility.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{M}{achine} learning is now widely applied across the agricultural
+value chain, from soil-based crop selection to image-based disease detection and
+yield estimation~\cite{liakos2018machine,kamilaris2018deep}. Yet most deployed
+tools share two weaknesses. First, they are \emph{fragmented}: a farmer must
+consult one application for a crop recommendation, another for a disease
+diagnosis, and yet another for market prices, with no shared context or
+hand-off between them. Second, they are frequently \emph{opaque}: a prediction
+is returned without an account of \emph{why}, which undermines trust and
+agronomic interpretability.
+
+This paper describes AgriIntelligence, a platform that addresses both gaps. We
+make the following contributions:
+\begin{itemize}
+\item \textbf{An integrated, single-service architecture} that exposes thirteen
+agricultural decision modules through one application programming interface
+(API) and one responsive web client, enabling cross-module workflows
+(e.g., predicted yield feeding directly into a profit calculation).
+\item \textbf{Explainability by construction}: SHAP feature
+attributions~\cite{lundberg2017unified} for every tabular prediction and
+Grad-CAM saliency maps~\cite{selvaraju2017gradcam} for vision predictions.
+\item \textbf{A tool-calling conversational assistant} that grounds large
+language model (LLM) responses by invoking the platform's own models as tools,
+rather than answering from parametric memory.
+\item \textbf{A reproducibility-first engineering methodology}: a leakage-free
+evaluation protocol, 68 automated tests, a single-image container, continuous
+integration, and an end-to-end smoke test that exercises every endpoint.
+\item \textbf{An explicit, honest evaluation}, including a forecasting module
+that does not beat a naive baseline, demonstrating a transparent reporting
+standard for applied agricultural AI.
+\end{itemize}
+
+We emphasize at the outset that the novelty of this work is the
+\emph{integration, explainability, and reproducibility} of established methods,
+not the invention of new model architectures. We argue that, for applied farm
+intelligence, this systems contribution is both practically valuable and
+under-reported.
+
+\section{Related Work}
+\textbf{Crop recommendation.} Tree-ensemble classifiers such as random
+forests~\cite{breiman2001random} and gradient boosting~\cite{chen2016xgboost}
+are standard for mapping soil and climate features to suitable crops, and
+typically achieve very high accuracy on the widely used public crop
+recommendation dataset~\cite{cropreco_dataset}.
+
+\textbf{Plant disease detection.} Convolutional neural networks trained on the
+PlantVillage corpus~\cite{hughes2015plantvillage} established image-based
+disease classification as a benchmark task~\cite{mohanty2016using}.
+Modern efficient backbones such as EfficientNet~\cite{tan2019efficientnet}
+achieve high accuracy with modest compute, making them suitable for transfer
+learning on limited data.
+
+\textbf{Yield and price modeling.} Regional yield is commonly modeled from
+climate, input, and management variables; gradient-boosted
+trees~\cite{ke2017lightgbm} are a strong baseline. For commodity prices,
+recurrent networks~\cite{hochreiter1997long} are often applied, although the
+forecasting literature repeatedly cautions that sophisticated learners
+frequently fail to beat simple statistical baselines on real
+series~\cite{makridakis2018statistical}.
+
+\textbf{Explainable AI in agriculture.} SHAP~\cite{lundberg2017unified} and
+Grad-CAM~\cite{selvaraju2017gradcam} are the de facto standards for post-hoc
+attribution on tabular and image models respectively, but they are rarely
+integrated uniformly across a multi-module agricultural system.
+
+\textbf{Process-based crop models.} Mechanistic simulators such as
+DSSAT~\cite{jones2003dssat} and APSIM~\cite{holzworth2014apsim} model crop growth
+with calibrated physiological processes. They are far more rigorous than the
+lightweight digital twin we include, but require extensive parameterization and
+local calibration; our twin targets fast, approximate scenario comparison rather
+than mechanistic fidelity, and we position it as such.
+
+\textbf{Robustness and forecasting evaluation.} Image classifiers are known to
+degrade sharply under input corruptions~\cite{hendrycks2019benchmarking}, and
+field-collected plant images differ markedly from laboratory
+images~\cite{singh2020plantdoc}. For time series, the Diebold-Mariano
+test~\cite{diebold1995comparing} is the standard tool for comparing predictive
+accuracy. We adopt both perspectives in our evaluation.
+
+\textbf{Gap and positioning.} To our knowledge, no prior open system unifies this
+breadth of agronomic, vision, environmental, economic, and conversational modules
+with uniform explainability and a reproducible, test-covered, containerized
+deployment. Table~\ref{tab:position} positions AgriIntelligence against common
+classes of existing tools.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\caption{Positioning against common classes of agricultural tools.}
+\label{tab:position}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Capability} & \textbf{Single-task} & \textbf{Commercial} & \textbf{Ours} \\
+ & \textbf{ML tools} & \textbf{dashboards} & \\
+\midrule
+Multi-module coverage      & No  & Partial & Yes \\
+Uniform explainability     & Rare & No     & Yes \\
+Cross-module orchestration & No  & Partial & Yes \\
+Grounded LLM assistant     & No  & Rare   & Yes \\
+Open, test-covered, reproducible & Rare & No & Yes \\
+Honest baseline reporting  & Rare & No     & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{System Architecture}
+AgriIntelligence is a modular monolith. A single FastAPI service hosts thirteen
+self-contained Python packages, each with its own service/pipeline logic and
+test suite. Models are loaded lazily on first use to bound memory. A unified
+React/TypeScript client and a lightweight built-in web interface consume the
+same REST endpoints.
+
+A practical systems detail merits mention: PyTorch, LightGBM, and
+scikit-learn each bundle an independent OpenMP runtime, and loading all three in
+one process can crash unless OpenMP is pinned to a single thread. The platform
+sets the relevant environment variables before any numerical import, which also
+matches the recommended configuration for single-request inference workers.
+Fig.~\ref{fig:arch} shows the overall architecture: clients communicate with a
+single FastAPI gateway that fronts the thirteen modules, which in turn draw on
+local model artifacts and a small number of external services.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{architecture.pdf}
+\caption{AgriIntelligence architecture. A single API gateway exposes thirteen
+self-contained modules with uniform explainability; models load lazily, and only
+weather, commodity-price, and the optional LLM assistant depend on external
+services.}
+\label{fig:arch}
+\end{figure*}
+
+Table~\ref{tab:modules} enumerates the modules, their methodological family, and
+the explanation mechanism each provides.
+
+\begin{table*}[t]
+\centering
+\caption{The thirteen modules of AgriIntelligence.}
+\label{tab:modules}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Module} & \textbf{Method} & \textbf{Explanation / output} \\
+\midrule
+Crop recommendation     & Random forest classifier         & SHAP attributions, top-$k$ crops \\
+Leaf disease diagnosis  & EfficientNet-B0 (transfer)       & Grad-CAM, severity, treatment \\
+Weather intelligence    & Rule-based risk over forecast    & Transparent thresholds + alerts \\
+Smart irrigation        & FAO-56 soil-water balance        & Daily schedule, water savings \\
+Yield prediction        & LightGBM quantile regression     & SHAP, best/worst band \\
+Fertilizer optimization & Agronomic deficit rules          & Itemized dose/timing/cost \\
+Profit analysis         & Deterministic economics          & ROI, break-even, scenarios \\
+Market intelligence     & LSTM on log-returns              & Forecast band, sell/store signal \\
+Sustainability          & Emission-factor accounting       & Footprint, index, credits \\
+Digital twin            & Water/N-limited growth model     & Yield, biomass trajectory \\
+Government schemes       & Eligibility rule engine          & Matched schemes + reasons \\
+Role dashboards         & Cross-module orchestration       & KPIs, regional analytics \\
+AI assistant            & LLM with tool-calling router     & Grounded, multilingual answers \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\section{Methodology}
+\subsection{Agronomy Intelligence}
+\textbf{Crop recommendation.} Seven soil and climate features (N, P, K, soil pH,
+temperature, humidity, rainfall) are standardized and classified into one of 22
+crops. A random forest~\cite{breiman2001random} is selected after comparison
+against logistic regression and three boosting methods (Section~\ref{sec:results}).
+Each prediction is explained with SHAP values~\cite{lundberg2017unified} computed
+by a tree explainer, exposing the per-feature contribution to the chosen crop.
+
+\textbf{Yield prediction.} We train three LightGBM quantile
+regressors~\cite{ke2017lightgbm} at the 10th, 50th, and 90th percentiles on a
+public dataset combining FAO yields with World Bank climate and pesticide
+covariates~\cite{yield_dataset} (28{,}242 country-year-crop records, 101
+countries, 10 crops). The median model yields the point estimate; the outer
+quantiles form an honest best/worst band. SHAP attributions accompany each
+estimate.
+
+\textbf{Fertilizer optimization.} Given a soil test and crop, the nutrient
+deficit $\Delta = \max(0,\ r - s)$ for each of N, P\textsubscript{2}O\textsubscript{5},
+and K\textsubscript{2}O (with $r$ the crop requirement and $s$ the soil-available
+amount) is converted into product doses, crediting the nitrogen contributed by
+di-ammonium phosphate before adding urea. The engine is fully rule-traceable.
+
+\subsection{Computer Vision}
+The disease module fine-tunes an ImageNet-pretrained
+EfficientNet-B0~\cite{tan2019efficientnet} on a balanced 16-class subset of
+PlantVillage~\cite{hughes2015plantvillage} (1{,}920 images across five crops).
+Training uses a stratified 70/15/15 split with data augmentation; the test split
+is withheld from both training and model selection. At inference, Grad-CAM
+saliency~\cite{selvaraju2017gradcam} over the final convolutional block localizes
+the evidence, an approximate severity is derived from the saliency hotspot
+fraction, and a curated knowledge base returns chemical and organic treatments.
+Fig.~\ref{fig:gradcam} shows a representative diagnosis with its saliency overlay.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{disease_gradcam.pdf}
+\caption{Leaf-disease diagnosis with Grad-CAM. The saliency map (right)
+highlights the lesioned regions the network used to predict the disease,
+providing visual evidence for the decision.}
+\label{fig:gradcam}
+\end{figure}
+
+\subsection{Environmental Intelligence}
+\textbf{Weather.} A live forecast from Open-Meteo~\cite{openmeteo} is mapped to
+five agronomic risk classes (heat, frost, heavy rain, dry spell, high wind) by
+documented thresholds, yielding auditable alerts.
+
+\textbf{Irrigation.} We implement an FAO-56 soil-water balance~\cite{allen1998crop}.
+Crop water demand is
+\begin{equation}
+\mathrm{ET_c} = K_c \cdot \mathrm{ET_0},
+\end{equation}
+with $K_c$ the stage-dependent crop coefficient and $\mathrm{ET_0}$ the reference
+evapotranspiration supplied by the weather provider. Irrigation is triggered when
+cumulative soil-water depletion reaches the readily available water,
+\begin{equation}
+\mathrm{RAW} = \mathrm{MAD}\cdot \mathrm{TAW}, \qquad
+\mathrm{TAW} = \mathrm{AWC}\cdot z_r,
+\end{equation}
+where MAD is the management-allowed depletion fraction, AWC the soil
+available-water capacity, and $z_r$ the rooting depth. Effective rainfall offsets
+demand, and the schedule's water use is compared against a naive daily-watering
+baseline.
+
+\subsection{Economic Intelligence}
+\textbf{Profit.} A deterministic engine combines an expected yield, a market
+price, and an itemized cost vector to compute revenue, net profit, return on
+investment, profit margin, and break-even yield and price. It can pull the yield
+from the yield model and the price from the market model, closing a
+soil$\rightarrow$yield$\rightarrow$price$\rightarrow$profit chain.
+
+\textbf{Market forecasting.} We train a single LSTM~\cite{hochreiter1997long}
+across fifteen agricultural commodities from the World Bank Pink
+Sheet~\cite{worldbank2025pinksheet} (monthly, 1960--2025). Crucially, the network
+predicts the next-month \emph{log-return} rather than the price level, and the
+forecast is anchored on the last observed price:
+\begin{equation}
+\hat{p}_t = \exp\!\big(\log p_{t-1} + \hat{r}_t\big).
+\end{equation}
+A zero prediction therefore reduces exactly to a random walk, so the model cannot
+do materially worse than the naive baseline and can only add value through
+learned drift and seasonality. Forecasts are rolled out recursively with
+uncertainty bands that widen as $\sqrt{h}$ in the horizon $h$, and a
+store-versus-sell signal accounts for monthly storage cost
+(Fig.~\ref{fig:forecast}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\columnwidth]{market_forecast.pdf}
+\caption{Example nine-month wheat price forecast with an 80\% uncertainty band
+that widens with the horizon. The decision layer compares the best future price,
+net of storage cost, against selling immediately.}
+\label{fig:forecast}
+\end{figure}
+
+\subsection{Sustainability, Digital Twin, and Schemes}
+The sustainability module multiplies farm inputs by published emission factors
+to estimate a greenhouse-gas footprint, derives a carbon intensity and water
+footprint, and computes a transparent 0--100 index plus the carbon-credit
+potential of adopted regenerative practices. The index combines normalized carbon
+and water scores with a practice bonus using illustrative, user-configurable
+weights (0.5/0.3/0.2); these are intended as a transparent default rather than a
+calibrated standard. The digital twin runs a daily
+water- and nitrogen-limited biomass-accumulation model over a real past season
+reconstructed from historical weather, enabling counterfactual comparison of
+management strategies on identical weather. This is a deliberately lightweight
+bucket model for fast scenario comparison, not a calibrated process model in the
+sense of DSSAT~\cite{jones2003dssat} or APSIM~\cite{holzworth2014apsim}, and we
+do not claim mechanistic fidelity. The government-scheme module is a
+rule engine over a curated knowledge base that returns matched schemes with
+per-rule eligibility reasons and official links.
+
+\subsection{Conversational Orchestration}
+The assistant fronts an LLM but does not rely on native function calling, which
+we found unreliable on the configured endpoint. Instead it uses a two-stage JSON
+router: the LLM either answers directly or emits a structured action selecting
+one of the platform's tools; the tool is executed locally against the real
+models; and the LLM composes the final, language-matched answer from that output.
+This grounds numeric claims in model output rather than parametric memory.
+
+\section{Implementation and Reproducibility}
+The backend is implemented in Python (FastAPI) with PyTorch, scikit-learn, and
+LightGBM; the client in React and TypeScript with Tailwind CSS and Recharts.
+Reproducibility is treated as a first-class requirement:
+(i) every predictive model reports leakage-free held-out metrics persisted as
+machine-readable artifacts; (ii) the system carries 68 automated tests across all
+modules; (iii) an end-to-end smoke test exercises every endpoint and asserts its
+response; (iv) the entire platform builds into a single container image and runs
+with one command; and (v) continuous integration runs the test suite and a
+containerized smoke test on every change.
+
+\section{Experimental Results}
+\label{sec:results}
+All metrics below are computed on held-out data under a protocol in which feature
+scaling is fit on the training partition only.
+
+\textbf{Crop recommendation.} Table~\ref{tab:crop} and Fig.~\ref{fig:cropcmp}
+compare five classifiers. The random forest is strongest; on a stratified
+hold-out it attains 99.55\% accuracy and 99.55\% macro-F1, with five-fold
+cross-validation accuracy of $99.49\% \pm 0.52\%$, confirming the result is not
+an artifact of a single split. The confusion matrix (Fig.~\ref{fig:cropcm}) is
+almost perfectly diagonal across all 22 crops, and the SHAP analysis
+(Fig.~\ref{fig:cropshap}) identifies potassium, humidity, and rainfall as the
+dominant drivers---agronomically sensible factors.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.99\columnwidth]{crop_model_comparison.pdf}
+\caption{Crop recommendation classifier comparison on the hold-out set. The
+random forest gives the best accuracy and macro-F1.}
+\label{fig:cropcmp}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.88\columnwidth]{crop_confusion_matrix.pdf}
+\caption{Confusion matrix of the random-forest crop recommender on the held-out
+test set (22 crops); off-diagonal mass is negligible.}
+\label{fig:cropcm}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{crop_shap.pdf}
+\caption{Global SHAP feature importance for the crop recommender, ranking the
+mean absolute contribution of each soil/climate feature.}
+\label{fig:cropshap}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Crop recommendation: model comparison (hold-out).}
+\label{tab:crop}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Model} & \textbf{Accuracy} & \textbf{Macro-F1} \\
+\midrule
+Logistic regression & 0.9727 & 0.9725 \\
+XGBoost             & 0.9886 & 0.9885 \\
+LightGBM            & 0.9886 & 0.9886 \\
+CatBoost            & 0.9932 & 0.9932 \\
+\textbf{Random forest} & \textbf{0.9955} & \textbf{0.9955} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Disease diagnosis.} The EfficientNet-B0 classifier reaches 97.22\%
+validation accuracy and \textbf{96.53\%} accuracy with 96.22\% macro-F1 on the
+288-image held-out test set across 16 classes. The confusion matrix
+(Fig.~\ref{fig:discm}) shows that the few errors occur between visually similar
+conditions of the same crop rather than across crops.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\columnwidth]{disease_confusion_matrix.pdf}
+\caption{Confusion matrix of the EfficientNet-B0 leaf-disease classifier on the
+held-out test set (16 classes across five crops).}
+\label{fig:discm}
+\end{figure}
+
+\textbf{Yield prediction.} On a 5{,}649-record held-out test set the median
+quantile model attains $R^2 = 0.97$ with a mean absolute error of 0.576~t/ha
+(Fig.~\ref{fig:yield}), and the q10/q90 models provide calibrated best/worst
+bands. SHAP attributions (Fig.~\ref{fig:yieldshap}) show crop type and year as
+the leading determinants of regional yield.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.80\columnwidth]{yield_scatter.pdf}
+\caption{Predicted vs.\ actual regional yield (test set); points cluster tightly
+about the identity line ($R^2=0.97$).}
+\label{fig:yield}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\columnwidth]{yield_shap.pdf}
+\caption{Global SHAP feature importance for the yield model.}
+\label{fig:yieldshap}
+\end{figure}
+
+\textbf{Market forecasting and ablation.} Table~\ref{tab:market} reports a
+24-month walk-forward backtest with a controlled ablation on the input
+representation. Predicting the price \emph{level} directly yields 5.15\% MAPE,
+whereas predicting an anchored log-\emph{return} (our design) yields 4.89\%,
+matching the random-walk baseline (4.91\%) and far exceeding the seasonal
+baseline (23.99\%). A Diebold-Mariano test~\cite{diebold1995comparing} comparing
+the return model against the random walk gives a statistic of $-0.97$
+($p=0.33$): the difference is \emph{not} statistically significant. We report
+this transparently. At a one-month horizon these near-random-walk series are not
+beatable by the learner; the ablation's value is methodological---it shows that
+the return-anchoring design (Eq.~3) is what keeps the model from underperforming
+the naive baseline (Fig.~\ref{fig:mape})---and the module's practical value is
+the horizon trajectory, seasonality, and the store/sell decision layer rather
+than point accuracy, consistent with the forecasting
+literature~\cite{makridakis2018statistical}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\columnwidth]{market_ablation.pdf}
+\caption{Price-forecasting ablation (24-month backtest). Predicting levels
+directly is worse than the anchored-return design, which matches the random walk
+and far exceeds the seasonal baseline; lower MAPE is better.}
+\label{fig:mape}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Market price forecasting: 24-month walk-forward backtest and ablation.
+Diebold-Mariano (return vs.\ random walk): $\mathrm{DM}=-0.97$, $p=0.33$.}
+\label{tab:market}
+\begin{tabular}{@{}lc@{}}
+\toprule
+\textbf{Method} & \textbf{MAPE (\%)} \\
+\midrule
+Seasonal (value 12 months prior)        & 23.99 \\
+LSTM, price-level target (ablation)     & 5.15 \\
+LSTM, anchored log-return (ours)        & 4.89 \\
+Random walk (last value)                & \textbf{4.91} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Explainability and Honest Evaluation}
+Two design choices distinguish this work. First, explanations are uniform and
+mandatory: tabular endpoints return SHAP attributions and the vision endpoint
+returns a Grad-CAM overlay, so every recommendation is accompanied by its
+evidence. Second, evaluation is deliberately conservative. The forecasting model
+is \emph{constructed} so that it degrades gracefully to the naive baseline, and
+we report that it does not beat that baseline rather than selecting a flattering
+metric. The disease and yield evaluations hold out their test partitions from
+model selection, and feature scaling is never fit on test data. We argue that
+this honest-reporting discipline is itself a contribution to applied
+agricultural AI, where inflated single-split accuracies are common.
+
+\section{Limitations}
+We state limitations explicitly. (1) The disease model is trained on
+PlantVillage, whose laboratory images differ from in-field photographs; field
+generalization is unverified. (2) The yield model predicts \emph{regional}
+(country-year) yields, not field-level outcomes, and must not be read as a
+field guarantee. (3) The price model is statistically equivalent to a random
+walk at one-month horizons. (4) The scheme knowledge base is India-specific and
+static; amounts and rules change. (5) The platform runs as a single-process
+service suitable for pilots, not high-throughput production. (6) The assistant
+depends on an external LLM endpoint and degrades gracefully when it is
+unavailable. (7) No multi-season, multi-farm field trial has yet been conducted;
+reported metrics are offline.
+
+\section{Conclusion and Future Work}
+AgriIntelligence demonstrates that a broad set of agricultural decision
+modules can be unified into one explainable, reproducible, and deployable
+platform, with uniform SHAP and Grad-CAM explanations and an LLM assistant that
+grounds its answers in the platform's own models. Rather than claiming novel
+models, we contribute an integration and an honest-evaluation methodology that we
+believe is under-served in the literature. Future work includes a field-image
+fine-tuning study to close the disease domain gap, a multi-farm pilot with
+persistence and authentication, integration of satellite vegetation indices into
+the digital twin, and federated training to learn across farms without
+centralizing private data.
+
+\section*{Reproducibility Statement}
+All trained-model artifacts, datasets, evaluation scripts, the 68-test suite, the
+container definition, and the end-to-end smoke test are included in the project
+repository to permit independent reproduction of every reported number.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

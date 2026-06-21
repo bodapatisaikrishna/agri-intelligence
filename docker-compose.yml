@@ -1,0 +1,29 @@
+# Agri-Intelligence platform — one-command run.
+#   docker compose up --build           # start the API on :8000
+#   docker compose run --rm smoke        # run the end-to-end smoke test
+services:
+  api:
+    build: .
+    image: agri-intelligence:latest
+    ports:
+      - "8000:8000"
+    environment:
+      # Optional — the assistant degrades to a 503 without it. Never bake the key in.
+      NVIDIA_API_KEY: "${NVIDIA_API_KEY:-}"
+      # OMP single-threading is also set in the Dockerfile; restated for clarity.
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      KMP_DUPLICATE_LIB_OK: "TRUE"
+    restart: unless-stopped
+    # Uses the HEALTHCHECK defined in the Dockerfile (hits /health).
+
+  # Run with:  docker compose run --rm smoke
+  # Waits for the api healthcheck, then asserts every endpoint (LLM skipped).
+  smoke:
+    image: agri-intelligence:latest
+    depends_on:
+      api:
+        condition: service_healthy
+    entrypoint: ["python", "scripts/smoke_test.py",
+                 "--base-url", "http://api:8000", "--skip-llm", "--wait", "60"]
+    profiles: ["smoke"]

@@ -1,0 +1,89 @@
+{
+  "_meta": {
+    "note": "Curated agronomic reference data, not model output. Costs are rough per-acre estimates and vary by region/supplier. Always confirm with a local extension officer before applying chemicals.",
+    "currency": "INR",
+    "healthy_message": "No disease detected. Maintain regular monitoring, balanced nutrition, and good field sanitation."
+  },
+  "Apple___Apple_scab": {
+    "disease": "Apple Scab",
+    "pathogen": "Venturia inaequalis (fungus)",
+    "chemical": "Captan or Mancozeb fungicide spray at green-tip and petal-fall stages",
+    "organic": "Sulfur or neem oil sprays; prune for airflow; rake and destroy fallen leaves",
+    "est_cost_per_acre": 1800
+  },
+  "Apple___Black_rot": {
+    "disease": "Apple Black Rot",
+    "pathogen": "Botryosphaeria obtusa (fungus)",
+    "chemical": "Captan or thiophanate-methyl; remove mummified fruit and cankers",
+    "organic": "Copper-based spray; prune out dead wood; sanitation of fallen debris",
+    "est_cost_per_acre": 2000
+  },
+  "Apple___Cedar_apple_rust": {
+    "disease": "Cedar Apple Rust",
+    "pathogen": "Gymnosporangium juniperi-virginianae (fungus)",
+    "chemical": "Myclobutanil or mancozeb from pink bud through early summer",
+    "organic": "Remove nearby junipers; sulfur sprays; resistant cultivars",
+    "est_cost_per_acre": 1700
+  },
+  "Apple___healthy": {"disease": "Healthy Apple Leaf", "healthy": true},
+  "Corn_(maize)___Common_rust_": {
+    "disease": "Common Rust of Maize",
+    "pathogen": "Puccinia sorghi (fungus)",
+    "chemical": "Azoxystrobin or propiconazole if infection is early and severe",
+    "organic": "Plant resistant hybrids; avoid dense planting; balanced nitrogen",
+    "est_cost_per_acre": 1500
+  },
+  "Corn_(maize)___healthy": {"disease": "Healthy Maize Leaf", "healthy": true},
+  "Grape___Black_rot": {
+    "disease": "Grape Black Rot",
+    "pathogen": "Guignardia bidwellii (fungus)",
+    "chemical": "Mancozeb or myclobutanil from early shoot growth to veraison",
+    "organic": "Remove mummified berries; canopy management; copper/sulfur sprays",
+    "est_cost_per_acre": 2200
+  },
+  "Grape___healthy": {"disease": "Healthy Grape Leaf", "healthy": true},
+  "Potato___Early_blight": {
+    "disease": "Potato Early Blight",
+    "pathogen": "Alternaria solani (fungus)",
+    "chemical": "Chlorothalonil or mancozeb at first symptoms, repeat 7-10 days",
+    "organic": "Crop rotation; remove volunteers; neem/copper sprays; adequate potassium",
+    "est_cost_per_acre": 1600
+  },
+  "Potato___Late_blight": {
+    "disease": "Potato Late Blight",
+    "pathogen": "Phytophthora infestans (oomycete)",
+    "chemical": "Cymoxanil + mancozeb or metalaxyl; act fast, spreads rapidly in cool wet weather",
+    "organic": "Resistant varieties; destroy infected plants; copper sprays; improve drainage",
+    "est_cost_per_acre": 2500
+  },
+  "Potato___healthy": {"disease": "Healthy Potato Leaf", "healthy": true},
+  "Tomato___Bacterial_spot": {
+    "disease": "Tomato Bacterial Spot",
+    "pathogen": "Xanthomonas spp. (bacterium)",
+    "chemical": "Copper + mancozeb sprays; use certified disease-free seed",
+    "organic": "Copper-based bactericide; crop rotation; avoid overhead irrigation",
+    "est_cost_per_acre": 1900
+  },
+  "Tomato___Early_blight": {
+    "disease": "Tomato Early Blight",
+    "pathogen": "Alternaria solani (fungus)",
+    "chemical": "Chlorothalonil or mancozeb at first symptoms, repeat 7-10 days",
+    "organic": "Mulching; staking for airflow; remove lower infected leaves; neem oil",
+    "est_cost_per_acre": 1600
+  },
+  "Tomato___Late_blight": {
+    "disease": "Tomato Late Blight",
+    "pathogen": "Phytophthora infestans (oomycete)",
+    "chemical": "Cymoxanil + mancozeb or metalaxyl; urgent, spreads in cool humid weather",
+    "organic": "Remove and destroy infected plants; copper sprays; resistant varieties",
+    "est_cost_per_acre": 2400
+  },
+  "Tomato___Leaf_Mold": {
+    "disease": "Tomato Leaf Mold",
+    "pathogen": "Passalora fulva (fungus)",
+    "chemical": "Chlorothalonil or mancozeb; improve greenhouse ventilation",
+    "organic": "Reduce humidity; increase spacing; copper sprays; resistant cultivars",
+    "est_cost_per_acre": 1700
+  },
+  "Tomato___healthy": {"disease": "Healthy Tomato Leaf", "healthy": true}
+}

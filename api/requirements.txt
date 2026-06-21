@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+scikit-learn
+joblib
+numpy
+pandas
+shap
+matplotlib
+torch
+torchvision
+pillow
+python-multipart
+lightgbm
+httpx
+openpyxl
+requests
