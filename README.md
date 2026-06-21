@@ -1,13 +1,5 @@
 ---
-title: Agri Intelligence Platform
-emoji: 🌾
-colorFrom: green
-colorTo: yellow
-sdk: docker
-app_port: 8000
-pinned: false
-license: mit
----
+
 
 <div align="center">
 
@@ -74,7 +66,7 @@ It is engineered like a product, not a notebook: typed APIs, 68 automated tests,
 
 ---
 
-## 🏗️ Architecture
+##  Architecture
 
 A **modular monolith**: a single FastAPI gateway fronts thirteen self-contained Python packages, each with its own pipeline and tests. Models load lazily to bound memory. Only weather, commodity prices, and the optional LLM call out to external services.
 
@@ -105,7 +97,7 @@ The full architecture diagram (vector) lives at [`docs/assets/architecture.png`]
 
 ---
 
-## 🚀 Quick start
+## Quick start
 
 ### Run locally (Python)
 
@@ -136,7 +128,7 @@ The repo is **Hugging Face Spaces (Docker SDK)** ready — CPU-only PyTorch, non
 
 ---
 
-## 🧪 Usage examples
+##  Usage examples
 
 **Recommend a crop (with SHAP explanation):**
 ```bash
@@ -163,7 +155,7 @@ Interactive API docs are auto-generated at `http://127.0.0.1:8000/docs`.
 
 ---
 
-## 📈 Results & benchmarks
+## Results & benchmarks
 
 All metrics are on **held-out test data** with feature scaling fit on the training partition only. Numbers are reproducible via the scripts in [`paper/`](paper/) and stored in [`reports/`](reports/).
 
@@ -187,7 +179,7 @@ All metrics are on **held-out test data** with feature scaling fit on the traini
 
 ---
 
-## 🧠 Engineering decisions that matter
+##  Engineering decisions that matter
 
 <details>
 <summary><b>1. Three OpenMP runtimes in one process → a single-thread fix</b></summary>
@@ -215,7 +207,7 @@ All metrics are on **held-out test data** with feature scaling fit on the traini
 
 ---
 
-## 🛠️ Tech stack & why
+##  Tech stack & why
 
 | Layer | Choice | Why |
 |---|---|---|
@@ -229,7 +221,7 @@ All metrics are on **held-out test data** with feature scaling fit on the traini
 
 ---
 
-## 📁 Project structure
+## Project structure
 
 ```
 agri-intelligence/
@@ -252,7 +244,7 @@ Service packages sit at the top level by design — they import one another by n
 
 ---
 
-## ✅ Testing & reproducibility
+##  Testing & reproducibility
 
 ```bash
 pytest -m "not network"          # 68 tests across all modules
@@ -272,7 +264,7 @@ This work is written up as an **IEEE-style manuscript** in [`paper/`](paper/) �
 
 ---
 
-## 🗺️ Roadmap
+## Roadmap
 
 - [ ] Field-image fine-tuning (PlantDoc) to close the disease domain gap
 - [ ] Persistence layer (SQLite) so dashboards remember farms and assistant history
@@ -283,7 +275,7 @@ This work is written up as an **IEEE-style manuscript** in [`paper/`](paper/) �
 
 ---
 
-## 🤝 Contributing
+##  Contributing
 
 Contributions are welcome.
 
@@ -294,13 +286,13 @@ Contributions are welcome.
 
 ---
 
-## 📜 License
+## License
 
 Released under the **MIT License** — see [`LICENSE`](LICENSE).
 
 ---
 
-## 🙏 Acknowledgements
+##  Acknowledgements
 
 Built on the shoulders of open data and open source: the **PlantVillage** dataset, the **FAO**/**World Bank** crop-yield and commodity-price data, **Open-Meteo**, and the **FAO-56** evapotranspiration methodology. Models and methods build on EfficientNet, LightGBM, SHAP, and Grad-CAM. Full citations are in [`paper/references.bib`](paper/references.bib).
 
