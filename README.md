@@ -45,11 +45,38 @@ docker compose run --rm smoke          # prove every endpoint responds
 ## Deploy (free)
 
 This repo is ready for **Hugging Face Spaces (Docker SDK)** — see
-[DEPLOY.md](DEPLOY.md). The `app_port: 8000` above tells Spaces which port to
-expose; the AI assistant reads `NVIDIA_API_KEY` from a Space secret.
+[docs/DEPLOY.md](docs/DEPLOY.md). The `app_port: 8000` above tells Spaces which
+port to expose; the AI assistant reads `NVIDIA_API_KEY` from a Space secret.
 
 ## Docs
 
 Full per-module documentation, formulas, datasets and honest metrics:
 [api/README.md](api/README.md). The standalone Sentinel-2 / Google Earth Engine
 script (Module 10) is in [satellite/](satellite/).
+
+## Repository structure
+
+```
+.                          # repo root (build/config files live here)
+├── api/                   # FastAPI app + crop-recommendation module (entrypoint: api.main:app)
+├── vision/                # leaf-disease module (EfficientNet-B0 + Grad-CAM)
+├── weather/ irrigation/   # weather risk + FAO-56 irrigation
+├── yield_pred/ fertilizer/ profit/ market/   # agronomy + economics modules
+├── carbon/ twin/ schemes/ dashboards/        # sustainability, digital twin, schemes, dashboards
+├── assistant/             # multilingual LLM assistant (tool-calling router)
+├── satellite/             # Sentinel-2 / GEE script (Module 10, runs in browser)
+├── data/  models/         # preprocessing artifacts + trained models loaded at runtime
+├── reports/               # machine-readable evaluation metrics (per model)
+├── scripts/               # smoke_test.py (end-to-end), deploy_hf.py
+├── frontend/              # React + TypeScript + Tailwind SPA
+├── paper/                 # IEEE manuscript (.tex, .bib), figures, eval scripts, tables
+├── notebooks/             # legacy ML exploration notebooks (not used at runtime)
+├── docs/                  # DEPLOY.md, project report
+├── Dockerfile  docker-compose.yml  conftest.py  pytest.ini
+```
+
+The Python service packages intentionally sit at the top level: they import one
+another by package name and resolve `data/`/`models/` relative to the repo root,
+so this flat layout keeps imports, the `uvicorn api.main:app` entrypoint, the
+container, and the test suite simple. Run all tests with
+`pytest -m "not network"`.
