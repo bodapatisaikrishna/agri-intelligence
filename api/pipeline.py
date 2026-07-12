@@ -50,14 +50,36 @@ class CropRecommender:
                 f for f, keep in zip(FEATURE_ORDER, support) if keep
             ]
         self.explainer = shap.TreeExplainer(self.model)
+        self.n_classes = len(self.model.classes_)
+        # Training-set feature ranges, used to flag out-of-distribution inputs so
+        # confidence is not reported blindly for physically implausible values.
+        try:
+            train_X = pd.read_csv(os.path.join(_ROOT, "data/features.csv"))[FEATURE_ORDER]
+            self.feature_ranges = {
+                f: (float(train_X[f].min()), float(train_X[f].max())) for f in FEATURE_ORDER
+            }
+        except Exception:
+            self.feature_ranges = {}
 
     def _transform(self, raw: pd.DataFrame) -> np.ndarray:
         """raw (n, 7) DataFrame -> model-ready array (n, k)."""
         scaled = self.scaler.transform(raw)
         return self.selector.transform(scaled) if self.selector is not None else scaled
 
+    def _range_check(self, features: Dict[str, float]) -> List[dict]:
+        """Return per-feature notes for inputs outside the training range."""
+        out = []
+        for f, (lo, hi) in self.feature_ranges.items():
+            v = features[f]
+            if v < lo or v > hi:
+                out.append({"feature": f, "value": round(float(v), 2),
+                            "trained_range": [round(lo, 2), round(hi, 2)]})
+        return out
+
     def predict(self, features: Dict[str, float], top_k: int = 5) -> dict:
         """Return the top-k crops with probabilities and SHAP explanations."""
+        # Clamp top_k to a valid range [1, n_classes].
+        top_k = max(1, min(int(top_k), self.n_classes))
         raw = pd.DataFrame([[features[f] for f in FEATURE_ORDER]], columns=FEATURE_ORDER)
         x = self._transform(raw)
 
@@ -99,10 +121,21 @@ class CropRecommender:
                 }
             )
 
+        oor = self._range_check(features)
         return {
             "input": features,
             "model": self.model_name,
             "recommendations": recommendations,
+            "input_check": {
+                "out_of_range": oor,
+                "reliable": not oor,
+                "note": (
+                    "All inputs within the training distribution."
+                    if not oor else
+                    "One or more inputs are outside the range the model was trained "
+                    "on; confidence may be unreliable for these values."
+                ),
+            },
         }
 
 

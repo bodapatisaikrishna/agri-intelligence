@@ -49,6 +49,12 @@ export default function CropRecommendation() {
           {loading && <div className="space-y-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-20 w-full" />)}</div>}
           {error && <ErrorState>{error}</ErrorState>}
           {!loading && !error && recs.length === 0 && <Placeholder>Enter values and run to see recommendations.</Placeholder>}
+          {data?.input_check && !data.input_check.reliable && (
+            <div className="mb-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
+              ⚠️ {data.input_check.note}
+              {" "}({data.input_check.out_of_range.map((o: any) => `${o.feature}=${o.value}`).join(", ")})
+            </div>
+          )}
           <div className="space-y-3">
             {recs.map((rec: any) => (
               <div key={rec.rank} className="animate-fadeUp rounded-2xl border border-slate-200/60 bg-white/40 p-4 dark:border-white/10 dark:bg-white/[0.03]">

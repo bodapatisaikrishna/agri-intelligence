@@ -4,7 +4,9 @@ Uses synthetic weather (no network) so results are deterministic. Verifies the
 model responds correctly to management: more N and more water -> higher yield,
 and that physical invariants hold.
 """
-from twin import service
+import pytest
+
+from twin import service, weather as twin_weather
 from twin.model import simulate
 
 
@@ -61,3 +63,36 @@ def test_run_scenario_injectable_weather():
         "wheat", 0, 0, "2023-11-15", _weather=lambda *a, **k: _weather(tmax=22, tmin=8))
     assert out["crop"] == "wheat"
     assert "trajectory" in out and len(out["trajectory"]) > 0
+
+
+def test_invalid_sowing_date_raises():
+    with pytest.raises(ValueError):
+        service.run_scenario("maize", 0, 0, "15-06-2023", _weather=lambda *a, **k: _weather())
+
+
+def test_future_season_raises():
+    with pytest.raises(ValueError):
+        service.run_scenario("maize", 0, 0, "2099-06-15", _weather=lambda *a, **k: _weather())
+
+
+def test_season_days_bounds_raise():
+    with pytest.raises(ValueError):
+        service.run_scenario("maize", 0, 0, "2023-06-15", season_days=5,
+                             _weather=lambda *a, **k: _weather())
+
+
+def test_fetch_season_filters_null_days(monkeypatch):
+    class FakeResp:
+        def raise_for_status(self): pass
+        def json(self):
+            return {"daily": {
+                "time": ["2023-06-15", "2023-06-16", "2023-06-17"],
+                "temperature_2m_max": [33, None, 34],
+                "temperature_2m_min": [22, 21, 23],
+                "precipitation_sum": [0, 0, 1],
+                "et0_fao_evapotranspiration": [6, 6, 6],
+                "shortwave_radiation_sum": [22, 22, 22]}}
+    monkeypatch.setattr(twin_weather.httpx, "get", lambda *a, **k: FakeResp())
+    out = twin_weather.fetch_season(0, 0, "2023-06-15", "2023-06-17")
+    assert len(out["dates"]) == 2          # the null day is dropped
+    assert None not in out["tmax"]

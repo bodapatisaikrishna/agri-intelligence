@@ -7,6 +7,7 @@ Then open http://127.0.0.1:8000/docs for interactive Swagger UI.
 from __future__ import annotations
 
 import os
+from typing import Literal
 
 # Pin OpenMP to single-threaded BEFORE importing any ML stack. torch, lightgbm
 # and scikit-learn/shap each bundle their own OpenMP runtime; loading them into
@@ -45,13 +46,15 @@ app.add_middleware(
 
 
 class SoilClimateInput(BaseModel):
-    N: float = Field(..., description="Nitrogen content in soil (kg/ha)", examples=[90])
-    P: float = Field(..., description="Phosphorus content in soil (kg/ha)", examples=[42])
-    K: float = Field(..., description="Potassium content in soil (kg/ha)", examples=[43])
-    temperature: float = Field(..., description="Temperature (°C)", examples=[20.9])
-    humidity: float = Field(..., description="Relative humidity (%)", examples=[82.0])
-    ph: float = Field(..., description="Soil pH", examples=[6.5])
-    rainfall: float = Field(..., description="Rainfall (mm)", examples=[202.9])
+    # Bounds are physically-plausible limits; values outside a model's *training*
+    # range are additionally flagged in the response's `input_check`.
+    N: float = Field(..., ge=0, le=500, description="Nitrogen content in soil (kg/ha)", examples=[90])
+    P: float = Field(..., ge=0, le=500, description="Phosphorus content in soil (kg/ha)", examples=[42])
+    K: float = Field(..., ge=0, le=500, description="Potassium content in soil (kg/ha)", examples=[43])
+    temperature: float = Field(..., ge=-20, le=60, description="Temperature (°C)", examples=[20.9])
+    humidity: float = Field(..., ge=0, le=100, description="Relative humidity (%)", examples=[82.0])
+    ph: float = Field(..., ge=0, le=14, description="Soil pH", examples=[6.5])
+    rainfall: float = Field(..., ge=0, le=5000, description="Rainfall (mm)", examples=[202.9])
 
 
 @app.get("/", include_in_schema=False)
@@ -266,14 +269,14 @@ class SustainabilityInput(BaseModel):
 
 class TwinInput(BaseModel):
     crop: str = Field(..., examples=["maize"])
-    lat: float = Field(..., examples=[17.38])
-    lon: float = Field(..., examples=[78.48])
+    lat: float = Field(..., ge=-90, le=90, examples=[17.38])
+    lon: float = Field(..., ge=-180, le=180, examples=[78.48])
     sowing_date: str = Field(..., description="ISO date of a PAST season start.", examples=["2023-06-15"])
-    season_days: int = 130
-    soil_type: str = "loamy"
-    soil_n_kg_ha: float = 40.0
-    fertilizer_n_kg_ha: float = 0.0
-    irrigation_strategy: str = Field("rainfed", description="rainfed | deficit | full")
+    season_days: int = Field(130, ge=20, le=365)
+    soil_type: Literal["sandy", "loamy", "clay"] = "loamy"
+    soil_n_kg_ha: float = Field(40.0, ge=0, le=400)
+    fertilizer_n_kg_ha: float = Field(0.0, ge=0, le=500)
+    irrigation_strategy: Literal["rainfed", "deficit", "full"] = "rainfed"
 
 
 @app.post("/twin/simulate")
@@ -283,18 +286,20 @@ def twin_simulate(payload: TwinInput) -> dict:
     import httpx as _hx
     try:
         return run_scenario(**payload.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     except (_hx.HTTPError, _hx.TimeoutException) as exc:
         raise HTTPException(status_code=502, detail=f"Weather archive error: {exc}")
 
 
 class TwinCompareInput(BaseModel):
     crop: str = Field(..., examples=["maize"])
-    lat: float = 17.38
-    lon: float = 78.48
+    lat: float = Field(17.38, ge=-90, le=90)
+    lon: float = Field(78.48, ge=-180, le=180)
     sowing_date: str = Field(..., examples=["2023-06-15"])
-    season_days: int = 130
-    soil_type: str = "loamy"
-    soil_n_kg_ha: float = 40.0
+    season_days: int = Field(130, ge=20, le=365)
+    soil_type: Literal["sandy", "loamy", "clay"] = "loamy"
+    soil_n_kg_ha: float = Field(40.0, ge=0, le=400)
 
 
 @app.post("/twin/compare")
@@ -304,6 +309,8 @@ def twin_compare(payload: TwinCompareInput) -> dict:
     import httpx as _hx
     try:
         return compare_scenarios(**payload.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
     except (_hx.HTTPError, _hx.TimeoutException) as exc:
         raise HTTPException(status_code=502, detail=f"Weather archive error: {exc}")
 

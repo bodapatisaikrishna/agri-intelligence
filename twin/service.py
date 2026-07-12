@@ -9,9 +9,20 @@ from twin.weather import fetch_season
 
 
 def _season_window(sowing_date: str, season_days: int):
-    start = date.fromisoformat(sowing_date)
+    """Validate inputs and return (start, end) ISO dates for a PAST season."""
+    try:
+        start = date.fromisoformat(sowing_date)
+    except (ValueError, TypeError):
+        raise ValueError(f"Invalid sowing_date '{sowing_date}'; use ISO format YYYY-MM-DD.")
+    if not (20 <= season_days <= 365):
+        raise ValueError("season_days must be between 20 and 365.")
     end = start + timedelta(days=season_days)
-    # Archive lags ~5 days; caller should pick a past season.
+    # The archive lags ~5 days, so the whole season must be safely in the past.
+    if end >= date.today() - timedelta(days=6):
+        raise ValueError(
+            "The digital twin replays a completed past season. Choose a "
+            "sowing_date such that sowing_date + season_days ended at least a "
+            "week ago.")
     return start.isoformat(), end.isoformat()
 
 

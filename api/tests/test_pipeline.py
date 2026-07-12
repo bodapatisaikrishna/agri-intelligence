@@ -50,3 +50,24 @@ def test_confidences_are_valid_probabilities(rec):
 
 def test_feature_order_is_seven(rec):
     assert len(FEATURE_ORDER) == 7
+
+
+def test_top_k_is_clamped(rec):
+    # top_k above the class count clamps to n_classes; zero/negative clamp to 1.
+    assert len(rec.predict(RICE_SAMPLE, top_k=999)["recommendations"]) == rec.n_classes
+    assert len(rec.predict(RICE_SAMPLE, top_k=0)["recommendations"]) == 1
+    assert len(rec.predict(RICE_SAMPLE, top_k=-5)["recommendations"]) == 1
+
+
+def test_in_range_input_marked_reliable(rec):
+    check = rec.predict(RICE_SAMPLE, top_k=1)["input_check"]
+    assert check["reliable"] is True
+    assert check["out_of_range"] == []
+
+
+def test_out_of_range_input_flagged(rec):
+    weird = {**RICE_SAMPLE, "rainfall": 4000, "ph": 13.5}
+    check = rec.predict(weird, top_k=1)["input_check"]
+    assert check["reliable"] is False
+    flagged = {d["feature"] for d in check["out_of_range"]}
+    assert "rainfall" in flagged and "ph" in flagged
