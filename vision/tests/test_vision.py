@@ -51,15 +51,15 @@ def test_pipeline_classes_match_treatments():
 
 
 @model_required
-def test_predict_on_real_sample_returns_contract():
+def test_predict_returns_contract():
     from PIL import Image
     from vision.pipeline import get_classifier
     clf = get_classifier()
-    # Pull one real image from the dataset for a smoke test.
-    data_dir = os.path.join(ROOT, "vision", "data", clf.classes[0])
-    sample = os.path.join(data_dir, sorted(os.listdir(data_dir))[0])
-    with open(sample, "rb") as fh:
-        out = clf.predict(fh.read(), top_k=3, with_heatmap=True)
+    # Generated image: the training photos are not in the repo, and this checks
+    # the response contract rather than the predicted class.
+    buf = io.BytesIO()
+    Image.radial_gradient("L").convert("RGB").save(buf, format="PNG")
+    out = clf.predict(buf.getvalue(), top_k=3, with_heatmap=True)
     assert 0.0 <= out["top_prediction"]["confidence"] <= 1.0
     assert len(out["all_predictions"]) == 3
     assert "heatmap_png_base64" in out["explanation"]
