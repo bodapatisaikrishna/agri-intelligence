@@ -63,3 +63,57 @@ def test_tool_error_surfaced_for_graceful_reply():
     out = service.ask("price of nonsense?", _chat=fake_chat)
     assert out["tool_used"] == "forecast_price"
     assert out["tool_error"] is not None
+
+
+def test_saved_farm_reaches_the_model_and_msp_tool_runs():
+    seen = []
+
+    def fake_chat(messages, **kw):
+        seen.append(messages)
+        if len(seen) == 1:
+            return '```action\n{"tool": "get_msp", "args": {"crop": "paddy"}}\n```'
+        return "MSP is as listed."
+    farm = {"state": "Telangana", "district": "Warangal", "crop": "paddy", "acres": 3}
+    out = service.ask("What is the MSP?", _chat=fake_chat, farm=farm)
+    assert "Warangal" in seen[0][0]["content"]
+    assert out["tool_result"]["current"]["price"] > 0
+
+
+def test_yield_tool_uses_district_records():
+    seen = []
+
+    def fake_chat(messages, **kw):
+        seen.append(messages)
+        if len(seen) == 1:
+            return ('```action\n{"tool": "get_average_yield", "args": '
+                    '{"crop": "paddy", "state": "Telangana", "district": "Warangal"}}\n```')
+        return "About 17 to 19 quintals per acre in past years."
+    out = service.ask("What yield is usual here?", _chat=fake_chat)
+    assert out["tool_error"] is None and out["tool_result"]["area"] == "district"
+    assert out["tool_result"]["unit"] == "quintals per acre"
+    assert all(15 < s["average"] < 22 for s in out["tool_result"]["seasons"])
+
+
+def test_key_is_read_from_the_env_file(monkeypatch, tmp_path):
+    from india import env
+    (tmp_path / ".env").write_text("OTHER=1\nNVIDIA_API_KEY=from-file\n")
+    monkeypatch.setattr(env, "_ENV_FILE", str(tmp_path / ".env"))
+    monkeypatch.delenv("NVIDIA_API_KEY", raising=False)
+    assert env.secret("NVIDIA_API_KEY") == "from-file"
+    monkeypatch.setenv("NVIDIA_API_KEY", "from-env")
+    assert env.secret("NVIDIA_API_KEY") == "from-env"
+    assert env.secret("MISSING") == ""
+
+
+def test_empty_model_reply_is_an_error_not_a_crash(monkeypatch):
+    import pytest
+    import requests
+    from assistant import llm
+    monkeypatch.setattr(llm, "secret", lambda name: "k")
+    monkeypatch.setattr(llm.time, "sleep", lambda s: None)
+    reply = requests.Response()
+    reply.status_code = 200
+    reply._content = json.dumps({"choices": [{"message": {"content": None}}]}).encode()
+    monkeypatch.setattr(llm.requests, "post", lambda *a, **k: reply)
+    with pytest.raises(requests.HTTPError):
+        llm.chat([{"role": "user", "content": "hi"}])
