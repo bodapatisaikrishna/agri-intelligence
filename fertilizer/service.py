@@ -13,10 +13,14 @@ from __future__ import annotations
 import json
 import os
 from functools import lru_cache
-from typing import Dict
+from typing import Dict, Optional
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KB_PATH = os.path.join(ROOT, "fertilizer", "nutrients.json")
+
+# Soil Health Card ratings scale the general dose. Published practice varies from
+# 25% to 50% either way; the smaller step is used here.
+RATING_FACTOR = {"low": 1.25, "medium": 1.0, "high": 0.75}
 
 
 class FertilizerAdvisor:
@@ -32,9 +36,19 @@ class FertilizerAdvisor:
 
     def recommend(self, crop: str, area_ha: float,
                   soil_n: float = 0.0, soil_p2o5: float = 0.0,
-                  soil_k2o: float = 0.0) -> dict:
-        """Return fertilizer plan. soil_* are plant-available kg/ha from a soil test."""
+                  soil_k2o: float = 0.0,
+                  soil_rating: Optional[Dict[str, str]] = None) -> dict:
+        """Return fertilizer plan.
+
+        soil_rating is the low/medium/high rating per nutrient printed on an Indian
+        Soil Health Card; missing nutrients count as medium. soil_* are kg/ha the
+        crop can actually take up, NOT the card's "available" kg/ha, which is far
+        larger and would wrongly cancel the whole dose.
+        """
         req = self.kb.get(crop.lower(), self.meta["default"])
+        if soil_rating is not None:
+            req = {**req, **{k: req[k] * RATING_FACTOR[soil_rating.get(k, "medium")]
+                             for k in ("N", "P2O5", "K2O")}}
         # Net nutrient deficit to be supplied by fertilizer (never negative).
         deficit = {
             "N": max(0.0, req["N"] - soil_n),

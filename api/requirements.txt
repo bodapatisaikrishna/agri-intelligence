@@ -1,16 +1,18 @@
-fastapi
-uvicorn[standard]
-scikit-learn
-joblib
-numpy
-pandas
-shap
-matplotlib
-torch
-torchvision
-pillow
-python-multipart
-lightgbm
-httpx
-openpyxl
-requests
+# Pinned for Python 3.11. scikit-learn must match the version the .pkl models
+# were saved with; torch/torchvision must match the Dockerfile.
+fastapi==0.141.1
+uvicorn[standard]==0.52.4
+scikit-learn==1.6.1
+joblib==1.2.0
+numpy==1.26.4
+pandas==2.3.3
+shap==0.47.1
+matplotlib==3.11.1
+torch==2.2.1
+torchvision==0.17.1
+pillow==13.0.0
+python-multipart==0.0.32
+lightgbm==4.6.0
+httpx==0.28.1
+openpyxl==3.1.5
+requests==2.34.2

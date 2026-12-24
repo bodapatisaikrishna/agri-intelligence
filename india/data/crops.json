@@ -1,0 +1,431 @@
+[
+ {
+  "id": "paddy",
+  "name": "Paddy (rice)",
+  "agmarknet_ids": [
+   2,
+   620
+  ],
+  "agmarknet_names": [
+   "Paddy(Common)",
+   "Paddy(Fine/Superfine/Grade A)"
+  ],
+  "msp": "paddy",
+  "module_crop": "rice",
+  "seasons": [
+   "kharif",
+   "rabi"
+  ],
+  "world_commodity": "Rice"
+ },
+ {
+  "id": "wheat",
+  "name": "Wheat",
+  "agmarknet_ids": [
+   1
+  ],
+  "agmarknet_names": [
+   "Wheat"
+  ],
+  "msp": "wheat",
+  "module_crop": "wheat",
+  "seasons": [
+   "rabi"
+  ],
+  "world_commodity": "Wheat"
+ },
+ {
+  "id": "maize",
+  "name": "Maize",
+  "agmarknet_ids": [
+   4
+  ],
+  "agmarknet_names": [
+   "Maize"
+  ],
+  "msp": "maize",
+  "module_crop": "maize",
+  "seasons": [
+   "kharif",
+   "rabi"
+  ],
+  "world_commodity": "Maize"
+ },
+ {
+  "id": "jowar",
+  "name": "Jowar",
+  "agmarknet_ids": [
+   5
+  ],
+  "agmarknet_names": [
+   "Jowar(Sorghum)"
+  ],
+  "msp": "jowar",
+  "module_crop": "sorghum",
+  "seasons": [
+   "kharif",
+   "rabi"
+  ],
+  "world_commodity": "Sorghum"
+ },
+ {
+  "id": "bajra",
+  "name": "Bajra",
+  "agmarknet_ids": [
+   28
+  ],
+  "agmarknet_names": [
+   "Bajra(Pearl Millet/Cumbu)"
+  ],
+  "msp": "bajra",
+  "module_crop": "bajra",
+  "seasons": [
+   "kharif"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "ragi",
+  "name": "Ragi",
+  "agmarknet_ids": [
+   30
+  ],
+  "agmarknet_names": [
+   "Ragi(Finger Millet)"
+  ],
+  "msp": "ragi",
+  "module_crop": "ragi",
+  "seasons": [
+   "kharif"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "barley",
+  "name": "Barley",
+  "agmarknet_ids": [
+   29
+  ],
+  "agmarknet_names": [
+   "Barley(Jau)"
+  ],
+  "msp": "barley",
+  "module_crop": "barley",
+  "seasons": [
+   "rabi"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "gram",
+  "name": "Gram (chana)",
+  "agmarknet_ids": [
+   6
+  ],
+  "agmarknet_names": [
+   "Bengal Gram(Gram)(Whole)"
+  ],
+  "msp": "gram",
+  "module_crop": "chickpea",
+  "seasons": [
+   "rabi"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "tur",
+  "name": "Tur (arhar)",
+  "agmarknet_ids": [
+   45
+  ],
+  "agmarknet_names": [
+   "Red gram/Arhar/Tur(whole)"
+  ],
+  "msp": "tur",
+  "module_crop": "pigeonpeas",
+  "seasons": [
+   "kharif"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "moong",
+  "name": "Moong",
+  "agmarknet_ids": [
+   9
+  ],
+  "agmarknet_names": [
+   "Green Gram(Moong)(Whole)"
+  ],
+  "msp": "moong",
+  "module_crop": "mungbean",
+  "seasons": [
+   "kharif",
+   "zaid"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "urad",
+  "name": "Urad",
+  "agmarknet_ids": [
+   8
+  ],
+  "agmarknet_names": [
+   "Black Gram(Urd Beans)(Whole)"
+  ],
+  "msp": "urad",
+  "module_crop": "blackgram",
+  "seasons": [
+   "kharif",
+   "rabi"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "lentil",
+  "name": "Masur (lentil)",
+  "agmarknet_ids": [
+   52
+  ],
+  "agmarknet_names": [
+   "Lentil(Masur)(Whole)"
+  ],
+  "msp": "lentil",
+  "module_crop": "lentil",
+  "seasons": [
+   "rabi"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "groundnut",
+  "name": "Groundnut",
+  "agmarknet_ids": [
+   10
+  ],
+  "agmarknet_names": [
+   "Groundnut"
+  ],
+  "msp": "groundnut",
+  "module_crop": "groundnut",
+  "seasons": [
+   "kharif",
+   "rabi"
+  ],
+  "world_commodity": "Groundnuts"
+ },
+ {
+  "id": "soybean",
+  "name": "Soybean",
+  "agmarknet_ids": [
+   13
+  ],
+  "agmarknet_names": [
+   "Soyabean"
+  ],
+  "msp": "soybean",
+  "module_crop": "soybean",
+  "seasons": [
+   "kharif"
+  ],
+  "world_commodity": "Soybeans"
+ },
+ {
+  "id": "mustard",
+  "name": "Mustard",
+  "agmarknet_ids": [
+   12
+  ],
+  "agmarknet_names": [
+   "Mustard"
+  ],
+  "msp": "mustard",
+  "module_crop": "mustard",
+  "seasons": [
+   "rabi"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "sunflower",
+  "name": "Sunflower",
+  "agmarknet_ids": [
+   14
+  ],
+  "agmarknet_names": [
+   "Sunflower/Sunflower Seed"
+  ],
+  "msp": "sunflower_seed",
+  "module_crop": "sunflower",
+  "seasons": [
+   "kharif",
+   "rabi"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "sesame",
+  "name": "Sesame (til)",
+  "agmarknet_ids": [
+   11
+  ],
+  "agmarknet_names": [
+   "Sesamum(Sesame,Gingelly,Til)"
+  ],
+  "msp": "sesamum",
+  "module_crop": "sesame",
+  "seasons": [
+   "kharif"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "safflower",
+  "name": "Safflower",
+  "agmarknet_ids": [
+   48
+  ],
+  "agmarknet_names": [
+   "Safflower"
+  ],
+  "msp": "safflower",
+  "module_crop": "safflower",
+  "seasons": [
+   "rabi"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "cotton",
+  "name": "Cotton",
+  "agmarknet_ids": [
+   15
+  ],
+  "agmarknet_names": [
+   "Cotton"
+  ],
+  "msp": "cotton",
+  "module_crop": "cotton",
+  "seasons": [
+   "kharif"
+  ],
+  "world_commodity": "Cotton"
+ },
+ {
+  "id": "jute",
+  "name": "Jute",
+  "agmarknet_ids": [
+   16
+  ],
+  "agmarknet_names": [
+   "Jute"
+  ],
+  "msp": "jute",
+  "module_crop": "jute",
+  "seasons": [
+   "kharif"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "onion",
+  "name": "Onion",
+  "agmarknet_ids": [
+   23
+  ],
+  "agmarknet_names": [
+   "Onion"
+  ],
+  "msp": null,
+  "module_crop": "onion",
+  "seasons": [
+   "kharif",
+   "rabi"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "potato",
+  "name": "Potato",
+  "agmarknet_ids": [
+   24
+  ],
+  "agmarknet_names": [
+   "Potato"
+  ],
+  "msp": null,
+  "module_crop": "potato",
+  "seasons": [
+   "rabi"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "tomato",
+  "name": "Tomato",
+  "agmarknet_ids": [
+   65
+  ],
+  "agmarknet_names": [
+   "Tomato"
+  ],
+  "msp": null,
+  "module_crop": "tomato",
+  "seasons": [
+   "kharif",
+   "rabi",
+   "zaid"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "green_chilli",
+  "name": "Green chilli",
+  "agmarknet_ids": [
+   73
+  ],
+  "agmarknet_names": [
+   "Green Chilli"
+  ],
+  "msp": null,
+  "module_crop": "chilli",
+  "seasons": [
+   "kharif",
+   "rabi"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "turmeric",
+  "name": "Turmeric",
+  "agmarknet_ids": [
+   35
+  ],
+  "agmarknet_names": [
+   "Turmeric"
+  ],
+  "msp": null,
+  "module_crop": "turmeric",
+  "seasons": [
+   "kharif"
+  ],
+  "world_commodity": null
+ },
+ {
+  "id": "banana",
+  "name": "Banana",
+  "agmarknet_ids": [
+   19
+  ],
+  "agmarknet_names": [
+   "Banana"
+  ],
+  "msp": null,
+  "module_crop": "banana",
+  "seasons": [
+   "all_year"
+  ],
+  "world_commodity": "Banana"
+ }
+]

@@ -1,45 +1,35 @@
-import { useState } from "react";
 import { CloudSun } from "lucide-react";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
-import { Card, CardTitle, PageHeader, Button, Field, Placeholder, ErrorState, Skeleton, Badge } from "../components/ui";
+import { Card, CardTitle, PageHeader, ErrorState, Skeleton, Badge } from "../components/ui";
 import { api } from "../lib/api";
-import { useAction } from "../lib/useAction";
+import { useLoad } from "../lib/useLoad";
+import { useLang } from "../lib/i18n";
+import { useFarm } from "../lib/farm";
+import { ALERT_NAME, alertDetail } from "../lib/weatherText";
 import { useTheme } from "../lib/theme";
 
 export default function Weather() {
   const { theme } = useTheme();
-  const [lat, setLat] = useState(17.38);
-  const [lon, setLon] = useState(78.48);
-  const [days, setDays] = useState(7);
-  const { data, loading, error, run } = useAction(() => api.get("/weather", { lat, lon, days }));
+  const lang = useLang();
+  const { t, day } = lang;
+  const { farm } = useFarm();
+  const { data, loading, error } = useLoad("weather", () => api.get("/weather", { lat: farm.lat, lon: farm.lon, days: 7 }));
 
   const series = data ? data.daily.dates.map((dt: string, i: number) => ({
-    day: dt.slice(5), max: data.daily.temp_max_c[i], min: data.daily.temp_min_c[i], rain: data.daily.precip_mm[i],
+    day: day(dt), max: data.daily.temp_max_c[i], min: data.daily.temp_min_c[i], rain: data.daily.precip_mm[i],
   })) : [];
   const axis = theme === "dark" ? "#7c9486" : "#64748b";
   const grid = theme === "dark" ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
 
   return (
     <div>
-      <PageHeader icon={<CloudSun className="h-6 w-6 text-brand-500" />} title="Weather Intelligence"
-        subtitle="Hyperlocal forecast and agronomic risk alerts (Open-Meteo)." />
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[0.8fr_1.2fr]">
-        <Card>
-          <CardTitle>Location</CardTitle>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Latitude" type="number" step="any" value={lat} onChange={(e) => setLat(parseFloat(e.target.value))} />
-            <Field label="Longitude" type="number" step="any" value={lon} onChange={(e) => setLon(parseFloat(e.target.value))} />
-          </div>
-          <div className="mt-3"><Field label="Forecast days" type="number" min={1} max={16} value={days} onChange={(e) => setDays(parseInt(e.target.value))} /></div>
-          <div className="mt-4"><Button onClick={() => run()} disabled={loading}>{loading ? "Fetching…" : "Get Forecast & Risks"}</Button></div>
-          <p className="mt-2 text-xs text-slate-400">Powered by Open-Meteo (free, no key).</p>
-        </Card>
-
+      <PageHeader icon={<CloudSun className="h-6 w-6 text-brand-500" />} title={t("Weather")}
+        subtitle={t("Next 7 days near {d}.", { d: farm.district })} />
+      <div>
         <Card delay={0.05}>
-          <CardTitle right={data ? <Badge tone={data.overall_risk}>{data.overall_risk} risk</Badge> : undefined}>Forecast &amp; Alerts</CardTitle>
+          <CardTitle right={data ? <Badge tone={data.overall_risk}>{t(data.overall_risk)}</Badge> : undefined}>{t("Forecast and warnings")}</CardTitle>
           {loading && <Skeleton className="h-56 w-full" />}
-          {error && <ErrorState>{error}</ErrorState>}
-          {!loading && !error && !data && <Placeholder>Enter a location to see the forecast.</Placeholder>}
+          {error && <ErrorState>{t("Weather is not available now. Please try again later.")}</ErrorState>}
           {data && (
             <div className="space-y-4">
               <ResponsiveContainer width="100%" height={180}>
@@ -53,8 +43,8 @@ export default function Weather() {
                   <XAxis dataKey="day" stroke={axis} fontSize={11} tickLine={false} axisLine={false} />
                   <YAxis stroke={axis} fontSize={11} tickLine={false} axisLine={false} />
                   <Tooltip contentStyle={{ background: theme === "dark" ? "#0c120f" : "#fff", border: "1px solid rgba(120,140,130,0.25)", borderRadius: 12, fontSize: 12 }} />
-                  <Area type="monotone" dataKey="max" stroke="#f59e0b" strokeWidth={2} fill="url(#wmax)" name="Max °C" />
-                  <Area type="monotone" dataKey="min" stroke="#38bdf8" strokeWidth={2} fillOpacity={0} name="Min °C" />
+                  <Area type="monotone" dataKey="max" stroke="#f59e0b" strokeWidth={2} fill="url(#wmax)" name={t("Day °C")} />
+                  <Area type="monotone" dataKey="min" stroke="#38bdf8" strokeWidth={2} fillOpacity={0} name={t("Night °C")} />
                 </AreaChart>
               </ResponsiveContainer>
 
@@ -71,13 +61,14 @@ export default function Weather() {
               <div className="space-y-2">
                 {data.alerts.map((a: any, i: number) => (
                   <div key={i} className="rounded-xl border border-slate-200/60 bg-white/40 p-3 dark:border-white/10 dark:bg-white/[0.03]">
-                    <div className="flex items-center gap-2"><Badge tone={a.level}>{a.level}</Badge>
-                      <span className="text-sm font-semibold capitalize text-slate-800 dark:text-white">{a.type.replace(/_/g, " ")}</span></div>
-                    <div className="mt-1 text-sm text-slate-600 dark:text-slate-300">{a.detail}</div>
-                    <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">→ {a.recommendation}</div>
+                    <div className="flex items-center gap-2">{a.type !== "none" && <Badge tone={a.level}>{t(a.level)}</Badge>}
+                      <span className="text-sm font-semibold text-slate-800 dark:text-white">{t(ALERT_NAME[a.type] ?? a.type)}</span></div>
+                    <div className="mt-1 text-sm text-slate-600 dark:text-slate-300">{alertDetail(a, lang)}</div>
+                    <div className="mt-1 text-sm text-slate-600 dark:text-slate-300">{t(a.recommendation)}</div>
                   </div>
                 ))}
               </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">{t("The forecast is for the main town of your district. Source: Open-Meteo.")}</p>
             </div>
           )}
         </Card>

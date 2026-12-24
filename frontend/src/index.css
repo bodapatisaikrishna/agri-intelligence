@@ -11,6 +11,9 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Letter-spacing breaks joined Devanagari and Telugu letters apart. */
+:lang(hi) *, :lang(te) * { letter-spacing: normal !important; }
+
 @layer components {
   /* Glass surface used across cards */
   .glass {

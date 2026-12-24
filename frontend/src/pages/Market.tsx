@@ -1,80 +1,136 @@
-import { useEffect, useState } from "react";
-import { BarChart3 } from "lucide-react";
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
-import { Card, CardTitle, PageHeader, Button, Field, SelectField, Placeholder, ErrorState, Skeleton, Badge } from "../components/ui";
+import { useState } from "react";
+import { BarChart3, ExternalLink } from "lucide-react";
+import { Card, CardTitle, PageHeader, SelectField, Placeholder, ErrorState, Skeleton, Badge, Button } from "../components/ui";
 import { api } from "../lib/api";
-import { useAction } from "../lib/useAction";
-import { useTheme } from "../lib/theme";
+import { useLoad } from "../lib/useLoad";
+import { useLang } from "../lib/i18n";
+import { useFarm } from "../lib/farm";
+import { inr } from "../lib/units";
+
+const FIRST = 15;
+const GRADE: Record<string, string> = {
+  common: "Common", grade_a: "Grade A", hybrid: "Hybrid", maldandi: "Maldandi",
+  medium_staple: "Medium staple", long_staple: "Long staple",
+};
 
 export default function Market() {
-  const { theme } = useTheme();
-  const [coms, setComs] = useState<string[]>([]);
-  const [commodity, setCommodity] = useState("Wheat");
-  const [months, setMonths] = useState(6);
-  const [store, setStore] = useState(1);
-  const { data, loading, error, run } = useAction(() =>
-    api.get("/forecast-price", { commodity, months, storage_cost_pct_per_month: store }));
-  useEffect(() => { api.get("/market-commodities").then((d) => setComs(d.commodities)).catch(() => {}); }, []);
+  const { t, day } = useLang();
+  const { farm, crops, crop: mine } = useFarm();
+  const [cropId, setCropId] = useState(mine.id);
+  const [all, setAll] = useState(false);
+  const crop = crops.find((c) => c.id === cropId)!;
 
-  const series = data ? [{ month: data.as_of, price: data.current_price, low: data.current_price, high: data.current_price },
-    ...data.forecast.map((p: any) => ({ month: p.month, price: p.price, low: p.low, high: p.high }))] : [];
-  const axis = theme === "dark" ? "#7c9486" : "#64748b";
+  const msp = useLoad(crop.id, () => api.get("/india/msp", { crop: crop.id }));
+  const mandi = useLoad(crop.id, () =>
+    api.get("/india/mandi-prices", { crop: crop.id, state: farm.state, district: farm.district }));
+  const m = mandi.data;
+  const rows = m ? (all ? m.markets : m.markets.slice(0, FIRST)) : [];
+  const grade = (g: string) => (GRADE[g] ? ` (${t(GRADE[g])})` : "");
 
   return (
     <div>
-      <PageHeader icon={<BarChart3 className="h-6 w-6 text-brand-500" />} title="Market Intelligence"
-        subtitle="Price forecast, best-selling month and a store-vs-sell signal (World Bank data + LSTM)." />
+      <PageHeader icon={<BarChart3 className="h-6 w-6 text-brand-500" />} title={t("Mandi prices")}
+        subtitle={t("Latest prices reported by government mandis, for 1 quintal (100 kg).")} />
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-[0.8fr_1.2fr]">
-        <Card>
-          <CardTitle>Commodity &amp; Horizon</CardTitle>
-          <SelectField label="Commodity" value={commodity} onChange={(e) => setCommodity(e.target.value)}>
-            {coms.map((c) => <option key={c}>{c}</option>)}
-          </SelectField>
-          <div className="mt-3 grid grid-cols-2 gap-3">
-            <Field label="Months ahead" type="number" min={1} max={12} value={months} onChange={(e) => setMonths(parseInt(e.target.value))} />
-            <Field label="Storage %/mo" type="number" step="any" value={store} onChange={(e) => setStore(parseFloat(e.target.value))} />
-          </div>
-          <div className="mt-4"><Button onClick={() => run()} disabled={loading}>{loading ? "Forecasting…" : "Forecast Price"}</Button></div>
-          <p className="mt-2 text-xs text-slate-400">1-mo accuracy ≈ random-walk; value is timing.</p>
-        </Card>
+        <div className="space-y-5">
+          <Card>
+            <SelectField label={t("Crop")} value={cropId} onChange={(e) => { setCropId(e.target.value); setAll(false); }}>
+              {crops.map((c) => <option key={c.id} value={c.id}>{t(c.name)}</option>)}
+            </SelectField>
+          </Card>
+
+          <Card delay={0.05}>
+            <CardTitle>{t("Government support price (MSP)")}</CardTitle>
+            {msp.loading && <Skeleton className="h-20 w-full" />}
+            {msp.error && <ErrorState>{msp.error}</ErrorState>}
+            {msp.data && !msp.data.has_msp && <Placeholder>{t("The government does not set an MSP for this crop.")}</Placeholder>}
+            {msp.data?.current && (
+              <div className="space-y-1 text-sm text-slate-600 dark:text-slate-300">
+                <div className="font-display text-3xl font-extrabold text-slate-800 dark:text-white">{inr(msp.data.current.price)}</div>
+                <div>{t("per quintal, season {s}", { s: msp.data.current.marketing_season })}{grade(msp.data.current.grade)}</div>
+                {msp.data.other_grades.map((g: any) => (
+                  <div key={g.grade}>{t(GRADE[g.grade] ?? g.grade)}: <b>{inr(g.price)}</b></div>
+                ))}
+                {msp.data.next && (
+                  <div className="pt-1 font-semibold text-brand-600 dark:text-brand-300">
+                    {t("New price from {d}: {p}", { d: `${day(msp.data.next.from)} ${msp.data.next.from.slice(0, 4)}`, p: inr(msp.data.next.price) })}
+                  </div>
+                )}
+                <a href={msp.data.current.source_url} target="_blank" rel="noopener"
+                  className="inline-flex items-center gap-1 pt-1 text-xs text-brand-600 underline dark:text-brand-300">
+                  {t("Government announcement")} <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            )}
+          </Card>
+
+          {crop.world_commodity && <WorldTrend key={crop.id} commodity={crop.world_commodity} />}
+        </div>
 
         <Card delay={0.05}>
-          <CardTitle right={data ? <Badge tone={data.decision.action === "store" ? "high" : "ok"}>{data.decision.action.replace("_", " ")}</Badge> : undefined}>Forecast &amp; Decision</CardTitle>
-          {loading && <Skeleton className="h-56 w-full" />}
-          {error && <ErrorState>{error}</ErrorState>}
-          {!loading && !error && !data && <Placeholder>Pick a commodity to forecast.</Placeholder>}
-          {data && (
-            <div className="space-y-3">
-              <div className="flex items-baseline justify-between">
-                <div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400">Current ({data.as_of})</div>
-                  <div className="font-display text-3xl font-extrabold text-slate-800 dark:text-white">${data.current_price}</div>
+          <CardTitle>{t("Mandis in {s}", { s: farm.state })}</CardTitle>
+          {mandi.loading && <><Skeleton className="h-56 w-full" /><p className="mt-2 text-xs text-slate-500">{t("Asking the government price service…")}</p></>}
+          {mandi.error && (
+            <div className="space-y-3"><ErrorState>{t("The government price service is not answering. Please try again later.")}</ErrorState>
+              <Button onClick={mandi.reload}>{t("Try again")}</Button></div>
+          )}
+          {m && !m.markets.length && <Placeholder>{t(m.backup ? "No mandi in your state has reported this crop today. Older prices are not available right now." : "No mandi in your state reported this crop in the last 7 days.")}</Placeholder>}
+          {m && m.markets.length > 0 && (
+            <>
+              <div className="mb-3">
+                <div className="text-sm text-slate-500 dark:text-slate-400">
+                  {m.typical_price_area === "district" ? t("Middle price in your district") : t("Middle price in your state (none reported in your district)")}
                 </div>
-                <div className="text-right text-sm text-slate-500 dark:text-slate-400">
-                  Best ${data.best_selling_price}<br />in {data.best_selling_month}
-                </div>
+                <div className="font-display text-3xl font-extrabold text-brand-600 dark:text-brand-300">{inr(m.typical_price)}</div>
               </div>
-              <ResponsiveContainer width="100%" height={190}>
-                <AreaChart data={series} margin={{ left: -8, right: 6, top: 6 }}>
-                  <defs>
-                    <linearGradient id="mkt" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#10b981" stopOpacity={0.35} /><stop offset="100%" stopColor="#10b981" stopOpacity={0} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid stroke={theme === "dark" ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)"} vertical={false} />
-                  <XAxis dataKey="month" stroke={axis} fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis stroke={axis} fontSize={11} tickLine={false} axisLine={false} domain={["auto", "auto"]} />
-                  <Tooltip contentStyle={{ background: theme === "dark" ? "#0c120f" : "#fff", border: "1px solid rgba(120,140,130,0.25)", borderRadius: 12, fontSize: 12 }} />
-                  <Area type="monotone" dataKey="high" stroke="none" fill="url(#mkt)" />
-                  <Area type="monotone" dataKey="price" stroke="#10b981" strokeWidth={2.5} fillOpacity={0} />
-                </AreaChart>
-              </ResponsiveContainer>
-              <div className="rounded-xl border border-slate-200/60 bg-white/40 p-3 text-sm text-slate-600 dark:border-white/10 dark:bg-white/[0.03] dark:text-slate-300">{data.decision.rationale}</div>
-              <p className="text-[11px] italic text-slate-400">{data.explanation.note}</p>
-            </div>
+              <ul className="divide-y divide-slate-200/60 dark:divide-white/5">
+                {rows.map((r: any, i: number) => (
+                  <li key={i} className="flex items-center justify-between gap-3 py-2.5">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-semibold text-slate-800 dark:text-white">{r.market}</div>
+                      <div className="text-xs text-slate-500 dark:text-slate-400">{r.district} · {r.variety} · {day(r.date)}</div>
+                      <div className="mt-1 flex flex-wrap gap-1 empty:hidden">
+                        {r.in_your_district && <Badge tone="info">{t("Your district")}</Badge>}
+                        {r.below_msp && <Badge tone="high">{t("Below MSP")}</Badge>}
+                      </div>
+                    </div>
+                    <div className="shrink-0 font-display text-lg font-bold tabular-nums text-slate-800 dark:text-white">{inr(r.price)}</div>
+                  </li>
+                ))}
+              </ul>
+              {m.markets.length > FIRST && !all && (
+                <button onClick={() => setAll(true)} className="mt-2 w-full rounded-xl bg-black/5 py-2.5 text-sm font-semibold text-brand-600 dark:bg-white/5 dark:text-brand-300">
+                  {t("Show all {n} mandis", { n: m.markets.length })}
+                </button>
+              )}
+              {m.markets.some((r: any) => r.below_msp) && (
+                <p className="mt-3 text-sm text-slate-600 dark:text-slate-300">{t("If your mandi price is below MSP, ask about the nearest government buying centre before you sell.")}</p>
+              )}
+              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                {t("Your price depends on quality and variety. Phone the mandi before you travel.")} {t("Source")}: {m.backup ? "Agmarknet, data.gov.in" : "Agmarknet"}.
+              </p>
+            </>
           )}
         </Card>
       </div>
     </div>
+  );
+}
+
+function WorldTrend({ commodity }: { commodity: string }) {
+  const { t } = useLang();
+  const { data } = useLoad(commodity, () => api.get("/forecast-price", { commodity, months: 6 }));
+  if (!data) return null;
+  const pct = data.expected_change_pct_over_horizon;
+  return (
+    <Card delay={0.1}>
+      <CardTitle>{t("World price direction")}</CardTitle>
+      <p className="text-sm text-slate-600 dark:text-slate-300">
+        {t("Our model expects the world price to change by {p}% in 6 months.", { p: (pct > 0 ? "+" : "") + pct })}
+      </p>
+      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+        {t("This is a rough guess about world prices, not mandi prices. Do not decide when to sell from this alone.")}
+      </p>
+    </Card>
   );
 }

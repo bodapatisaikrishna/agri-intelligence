@@ -23,12 +23,13 @@ KB_PATH = os.path.join(ROOT, "irrigation", "water.json")
 OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
 
 
-def fetch_et0_rain(lat: float, lon: float, days: int = 7, timeout: float = 20.0):
-    """Return (dates, et0_mm[], rain_mm[]) from Open-Meteo."""
+def fetch_et0_rain(lat: float, lon: float, days: int = 7, past_days: int = 0,
+                   timeout: float = 20.0):
+    """Return (dates, et0_mm[], rain_mm[]) from Open-Meteo, oldest day first."""
     resp = httpx.get(OPEN_METEO, params={
         "latitude": lat, "longitude": lon,
         "daily": "et0_fao_evapotranspiration,precipitation_sum",
-        "forecast_days": days, "timezone": "auto"}, timeout=timeout)
+        "forecast_days": days, "past_days": past_days, "timezone": "auto"}, timeout=timeout)
     resp.raise_for_status()
     d = resp.json()["daily"]
     return d["time"], d["et0_fao_evapotranspiration"], d["precipitation_sum"]
@@ -50,6 +51,7 @@ class IrrigationAdvisor:
         soil_type: str = "loamy",
         days: int = 7,
         initial_depletion_mm: float = 0.0,
+        days_since_watering: int = 0,
         _weather=fetch_et0_rain,
     ) -> dict:
         prof = self.kb["crops"].get(crop.lower(), self.kb["crops"]["default"])
@@ -60,9 +62,14 @@ class IrrigationAdvisor:
         taw = awc * prof["root_depth_m"]      # total available water (mm)
         raw = prof["mad"] * taw               # readily available water (mm) = trigger
 
-        dates, et0, rain = _weather(lat, lon, days)
+        dates, et0, rain = _weather(lat, lon, days, days_since_watering)
 
+        # Water used since the field was last wet, from the weather on those days.
         depletion = float(initial_depletion_mm)
+        for past_et0, past_rain in zip(et0[:days_since_watering], rain[:days_since_watering]):
+            depletion = min(taw, max(0.0, depletion + kc * past_et0 - past_rain * eff_factor))
+        start_depletion = depletion
+        dates, et0, rain = (x[days_since_watering:] for x in (dates, et0, rain))
         plan, total_irrig_mm, total_etc, total_eff_rain = [], 0.0, 0.0, 0.0
         for i, day in enumerate(dates):
             etc = kc * et0[i]
@@ -88,9 +95,12 @@ class IrrigationAdvisor:
         return {
             "crop": crop, "stage": stage, "soil_type": soil_type,
             "area_ha": area_ha, "forecast_days": days,
+            "uses_general_crop_values": crop.lower() not in self.kb["crops"],
             "parameters": {"kc": kc, "root_depth_m": prof["root_depth_m"],
                            "mad": prof["mad"], "taw_mm": round(taw, 1),
                            "raw_trigger_mm": round(raw, 1)},
+            "days_since_watering": days_since_watering,
+            "start_depletion_mm": round(start_depletion, 1),
             "daily_plan": plan,
             "irrigation_events": sum(1 for e in plan if e["irrigate"]),
             "total_irrigation_mm": round(total_irrig_mm, 1),

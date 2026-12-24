@@ -3,8 +3,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Leaf, X } from "lucide-react";
 import { NAV } from "../../nav";
 import { cn } from "../../lib/cn";
+import { useLang } from "../../lib/i18n";
 
 function NavList({ onNavigate }: { onNavigate?: () => void }) {
+  const { t } = useLang();
   return (
     <nav className="flex flex-col gap-1">
       {NAV.map((item) => (
@@ -23,7 +25,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
           }
         >
           <item.icon className="h-[18px] w-[18px] shrink-0" />
-          <span className="truncate">{item.label}</span>
+          <span className="truncate">{t(item.label)}</span>
         </NavLink>
       ))}
     </nav>
@@ -31,6 +33,7 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function Brand() {
+  const { t } = useLang();
   return (
     <div className="mb-6 flex items-center gap-3 px-1">
       <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-brand-400 to-brand-500 shadow-glow">
@@ -40,7 +43,7 @@ function Brand() {
         <div className="font-display text-lg font-extrabold text-slate-800 dark:text-white">
           Agri<span className="text-brand-500">Intel</span>
         </div>
-        <div className="text-[11px] text-slate-400">Farming, intelligently</div>
+        <div className="text-[11px] text-slate-400">{t("For Indian farmers")}</div>
       </div>
     </div>
   );

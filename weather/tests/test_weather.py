@@ -50,6 +50,15 @@ def test_dry_spell_detected():
     assert "dry_spell" in _types(a)
 
 
+def test_dry_spell_only_alarming_in_monsoon():
+    level = {}
+    for month in ("07", "12"):
+        d = _daily([30] * 7, [20] * 7, [0] * 7, [10] * 7)
+        d["time"] = [f"2026-{month}-{n:02d}" for n in range(1, 8)]
+        level[month] = next(a["level"] for a in derive_alerts(d) if a["type"] == "dry_spell")
+    assert level == {"07": "severe", "12": "low"}
+
+
 @pytest.mark.network
 def test_live_summarize_smoke():
     try:

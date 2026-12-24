@@ -49,6 +49,7 @@ COPY schemes ./schemes
 COPY assistant ./assistant
 COPY dashboards ./dashboards
 COPY twin ./twin
+COPY india ./india
 COPY scripts ./scripts
 COPY conftest.py pytest.ini ./
 

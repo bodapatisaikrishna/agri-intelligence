@@ -3,16 +3,24 @@ import { MessagesSquare, Send, Mic, Wrench } from "lucide-react";
 import { motion } from "framer-motion";
 import { Card, PageHeader } from "../components/ui";
 import { api } from "../lib/api";
+import { useLang } from "../lib/i18n";
+import { useFarm } from "../lib/farm";
 
 interface Msg { role: "user" | "assistant"; text: string; tool?: string | null }
 const SUGGESTIONS = [
-  "How do I treat tomato late blight?",
-  "Best time to sell wheat?",
-  "How much fertilizer for 2 ha of rice?",
-  "వరికి ఎంత నీరు అవసరం?",
+  "What is today's mandi price for my crop?",
+  "Which government schemes can I get?",
+  "How much fertilizer does my crop need?",
+  "Will it rain this week?",
 ];
 
+// Speech typing is built into Chrome and Safari; other browsers have no button.
+const Speech = (window as any).SpeechRecognition ?? (window as any).webkitSpeechRecognition;
+
 export default function Assistant() {
+  const { t, lang } = useLang();
+  const { farm } = useFarm();
+  const [listening, setListening] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -26,29 +34,39 @@ export default function Assistant() {
     setInput("");
     setBusy(true);
     try {
-      const d = await api.post("/assistant", { message: q, history });
+      const d = await api.post("/assistant", { message: q, history, farm });
       setMsgs((m) => [...m, { role: "assistant", text: d.reply, tool: d.tool_used }]);
-    } catch (e: any) {
-      setMsgs((m) => [...m, { role: "assistant", text: "⚠️ " + (e?.message ?? String(e)) }]);
+    } catch {
+      setMsgs((m) => [...m, { role: "assistant", text: "⚠️ " + t("The assistant is not available now. Please try again later.") }]);
     } finally {
       setBusy(false);
       setTimeout(() => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" }), 50);
     }
   }
 
+  function listen() {
+    const rec = new Speech();
+    rec.lang = `${lang}-IN`;
+    rec.onresult = (e: any) => setInput(e.results[0][0].transcript);
+    rec.onend = () => setListening(false);
+    rec.onerror = () => setListening(false);
+    setListening(true);
+    rec.start();
+  }
+
   return (
     <div>
-      <PageHeader icon={<MessagesSquare className="h-6 w-6 text-brand-500" />} title="AI Assistant"
-        subtitle="Ask in any language — it can call the platform's models to ground answers." />
+      <PageHeader icon={<MessagesSquare className="h-6 w-6 text-brand-500" />} title={t("Ask a question")}
+        subtitle={t("Ask in any language. Your question and farm details are sent to an outside AI service (NVIDIA).")} />
       <Card className="flex h-[64vh] flex-col">
         <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto pr-1">
           {msgs.length === 0 && (
             <div className="flex h-full flex-col items-center justify-center text-center">
               <div className="grid h-14 w-14 place-items-center rounded-2xl bg-brand-500/15 text-brand-500"><MessagesSquare className="h-7 w-7" /></div>
-              <p className="mt-3 max-w-sm text-sm text-slate-500 dark:text-slate-400">Ask about crops, disease, weather, prices or schemes. Try one:</p>
+              <p className="mt-3 max-w-sm text-sm text-slate-500 dark:text-slate-400">{t("Ask about prices, weather, crops or schemes. Try one:")}</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 {SUGGESTIONS.map((s) => (
-                  <button key={s} onClick={() => send(s)} className="rounded-full bg-black/5 px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-brand-500/10 hover:text-brand-600 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10">{s}</button>
+                  <button key={s} onClick={() => send(t(s))} className="rounded-full bg-black/5 px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200 hover:bg-brand-500/10 hover:text-brand-600 dark:bg-white/5 dark:text-slate-300 dark:ring-white/10">{t(s)}</button>
                 ))}
               </div>
             </div>
@@ -60,20 +78,23 @@ export default function Assistant() {
                 ? "bg-gradient-to-br from-brand-400 to-brand-500 text-emerald-950"
                 : "bg-black/5 text-slate-700 dark:bg-white/5 dark:text-slate-200"}`}>
                 {m.text}
-                {m.tool && <div className="mt-1 flex items-center gap-1 text-[10px] opacity-70"><Wrench className="h-3 w-3" /> used {m.tool}</div>}
+                {m.tool && <div className="mt-1 flex items-center gap-1 text-[10px] opacity-70"><Wrench className="h-3 w-3" /> {t("Checked with app data")}</div>}
               </div>
             </motion.div>
           ))}
-          {busy && <div className="text-xs text-slate-400">Thinking… (free-tier LLM can be slow)</div>}
+          {busy && <div className="text-xs text-slate-400">{t("Please wait…")}</div>}
         </div>
 
         <div className="mt-3 flex items-center gap-2 border-t border-slate-200/50 pt-3 dark:border-white/10">
           <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send(input)}
-            placeholder="Ask anything about your farm…" className="field-input flex-1" />
-          <button title="Voice input (coming soon)" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-black/5 text-slate-500 hover:bg-white/10 dark:bg-white/5"><Mic className="h-4 w-4" /></button>
-          <button onClick={() => send(input)} disabled={busy} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-500 text-emerald-950 shadow-glow disabled:opacity-50"><Send className="h-4 w-4" /></button>
+            placeholder={listening ? t("Listening…") : t("Type or speak your question")} className="field-input flex-1" />
+          {Speech && (
+            <button onClick={listen} disabled={listening} aria-label={t("Speak")} title={t("Speak")}
+              className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${listening ? "animate-pulse bg-rose-500/20 text-rose-600" : "bg-black/5 text-slate-600 dark:bg-white/5 dark:text-slate-300"}`}><Mic className="h-5 w-5" /></button>
+          )}
+          <button onClick={() => send(input)} disabled={busy} aria-label={t("Send")} className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-brand-400 to-brand-500 text-emerald-950 shadow-glow disabled:opacity-50"><Send className="h-4 w-4" /></button>
         </div>
-        <p className="mt-2 text-[11px] italic text-slate-400">Uses an external LLM (NVIDIA_API_KEY). Free-tier endpoint may be slow/rate-limited.</p>
+        <p className="mt-2 text-[11px] italic text-slate-400">{t("Answers come from an AI and can be wrong. Check with your Krishi Vigyan Kendra before spending money.")}</p>
       </Card>
     </div>
   );

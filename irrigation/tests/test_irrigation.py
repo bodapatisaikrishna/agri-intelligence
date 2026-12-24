@@ -54,6 +54,21 @@ def test_savings_vs_naive_is_fraction():
     assert 0 <= out["water_saved_vs_naive_pct"] <= 100
 
 
+def test_days_since_watering_uses_past_weather():
+    a = get_advisor()
+
+    def weather(lat, lon, days, past_days=0):
+        n = days + past_days
+        return [f"d{i}" for i in range(n)], [5.0] * n, [0.0] * n
+
+    wet = a.schedule("wheat", 17.4, 78.5, days=3, _weather=weather)
+    dry = a.schedule("wheat", 17.4, 78.5, days=3, days_since_watering=20, _weather=weather)
+    assert wet["start_depletion_mm"] == 0 and not wet["daily_plan"][0]["irrigate"]
+    assert dry["daily_plan"][0]["irrigate"]
+    assert dry["start_depletion_mm"] <= dry["parameters"]["taw_mm"]
+    assert [e["date"] for e in dry["daily_plan"]] == ["d20", "d21", "d22"]
+
+
 @pytest.mark.network
 def test_live_open_meteo_smoke():
     try:
