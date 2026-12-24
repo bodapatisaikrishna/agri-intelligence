@@ -92,8 +92,11 @@ def derive_alerts(daily: dict) -> List[dict]:
         dry_run = dry_run + 1 if p < 1 else 0
         max_dry = max(max_dry, dry_run)
     if max_dry >= 5:
+        # A dry week is only alarming in the monsoon; in rabi and summer it is normal.
+        monsoon = 6 <= int(days[0][5:7]) <= 10
         alerts.append({
-            "type": "dry_spell", "level": _level(max_dry, [5, 7, len(precip)]),
+            "type": "dry_spell",
+            "level": _level(max_dry, [5, 7, len(precip)]) if monsoon else "low",
             "detail": f"{max_dry} consecutive near-dry days forecast.",
             "recommendation": "Prioritise irrigation scheduling; apply mulch; "
             "consider drought-tolerant management for the period.",
