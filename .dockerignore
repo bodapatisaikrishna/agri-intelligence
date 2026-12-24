@@ -2,6 +2,7 @@
 # NOTE: keep yield_pred/data/yield_df.csv (read at runtime by /dashboard/region-stats)
 # and market/data/prices.csv (read by the market model). Only the large raw xlsx
 # and the training-image folder are excluded.
+.env
 vision/data/
 market/data/cmo_monthly.xlsx
 catboost_info/

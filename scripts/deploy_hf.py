@@ -13,6 +13,7 @@ from huggingface_hub import HfApi, whoami
 SPACE_NAME = "agri-intelligence"
 
 IGNORE = [
+    ".env", "**/.env",                # API keys — set them as Space secrets instead
     "*.ipynb", "ML_project_report.pdf",
     "**/__pycache__/**", "*.pyc", ".DS_Store",
     ".git/**", ".github/**",
