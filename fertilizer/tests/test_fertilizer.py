@@ -42,3 +42,11 @@ def test_unknown_crop_uses_default_profile():
     a = get_advisor()
     out = a.recommend("dragonfruit", 1.0, 0, 0, 0)
     assert out["recommended_requirement_kg_ha"]["N"] == 100  # default profile
+
+
+def test_soil_health_card_ratings_scale_the_dose():
+    a = get_advisor()
+    medium = a.recommend("rice", 1.0, soil_rating={})["nutrient_deficit_kg_ha"]
+    out = a.recommend("rice", 1.0, soil_rating={"N": "low", "K2O": "high"})
+    assert medium["N"] == 100
+    assert out["nutrient_deficit_kg_ha"] == {"N": 125.0, "P2O5": 50.0, "K2O": 37.5}
