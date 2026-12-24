@@ -1,11 +1,19 @@
 ---
-
+title: Agri Intelligence Platform
+emoji: 🌾
+colorFrom: green
+colorTo: yellow
+sdk: docker
+app_port: 8000
+pinned: false
+license: mit
+---
 
 <div align="center">
 
 # 🌾 AgriIntelligence
 
-### An explainable, multi-module AI platform for precision farming — soil to market, in one service.
+### Farm advice for Indian farmers, in English, Hindi and Telugu — soil to market, in one service.
 
 *Thirteen production modules. Every prediction explained. Every number reproducible.*
 
@@ -19,7 +27,7 @@
 [![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
 [![LightGBM](https://img.shields.io/badge/LightGBM-gradient%20boosting-9ACD32)](https://lightgbm.readthedocs.io/)
 [![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
-[![Tests](https://img.shields.io/badge/tests-68%20passing-brightgreen)](#-testing--reproducibility)
+[![Tests](https://img.shields.io/badge/tests-99%20passing-brightgreen)](#-testing--reproducibility)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](#-license)
 
 </div>
@@ -32,9 +40,30 @@ Most digital-agriculture tools share two flaws. They are **fragmented** — one 
 
 **AgriIntelligence** was built to prove that a single, coherent platform can do better: thirteen decision modules behind **one API and one UI**, where every prediction carries its own explanation (SHAP for tabular models, Grad-CAM for vision), every model is trained on public data under a **leakage-free protocol**, and every reported number is **reproducible from the repo**.
 
-It is engineered like a product, not a notebook: typed APIs, 68 automated tests, a one-command container, CI, an end-to-end smoke test, a React/TypeScript front end — and an [**IEEE-style research paper**](paper/) generated from the same models, complete with an ablation and a statistical significance test.
+It is engineered like a product, not a notebook: typed APIs, 109 automated tests, a one-command container, CI, an end-to-end smoke test, a React/TypeScript front end — and an [**IEEE-style research paper**](paper/) generated from the same models, complete with an ablation and a statistical significance test.
 
 > 💡 **What makes it honest:** when a model fails, this project *reports it*. The disease classifier hits 96.5% on clean images but **collapses to 10.1% under blur** — a finding included in the paper as a real-world deployment caveat rather than hidden. Engineering integrity is a feature here.
+
+---
+
+## 🇮🇳 Made for Indian farmers
+
+- **Your farm first**: pick your state, district, main crop and land in acres. It is saved only in your browser.
+- **Mandi prices**: latest prices per quintal from Agmarknet, with your district first, next to the government support price (MSP).
+- **Average yield** of your crop in your own district, in quintals per acre.
+- **Weather and watering** for your district town, for the next 7 days.
+- **Fertilizer in bags** of urea, DAP and potash, adjusted by your Soil Health Card ratings (low, medium, high).
+- **Schemes**: central schemes, plus state schemes for Telangana, Andhra Pradesh, Maharashtra, Madhya Pradesh and Odisha.
+- **English, Hindi and Telugu** on every screen.
+
+What it cannot do yet:
+
+- The leaf disease check knows only tomato, potato, maize, grape and apple. It does not work for paddy, wheat or cotton.
+- The yield page shows past averages from government records, mostly from 2010 to 2014, not a forecast. Districts without records show the state average, and Delhi, Ladakh, Lakshadweep, and Dadra and Nagar Haveli and Daman and Diu have none.
+- Hindi and Telugu text still needs checking by native speakers, and disease treatment advice is in English only.
+- Agmarknet's price service is public but undocumented, so it can change or stop without notice. With a free data.gov.in key, the app falls back to that site's prices for today.
+
+Data sources and licences are listed in [`india/SOURCES.md`](india/SOURCES.md). Every API, and how to get the keys, is in [`docs/APIS.md`](docs/APIS.md).
 
 ---
 
@@ -47,7 +76,7 @@ It is engineered like a product, not a notebook: typed APIs, 68 automated tests,
 | 🔗 **End-to-end decision chain** | Soil → recommended crop → predicted yield → forecast price → profit & ROI, fully wired |
 | 🤖 **Tool-calling AI assistant** | A multilingual LLM that answers by **invoking the platform's own models**, not hallucinating |
 | 📊 **Honest, reproducible evaluation** | Leakage-free splits, an ablation, a Diebold-Mariano test, per-class tables, a robustness study |
-| 🚀 **Ships like a product** | Typed REST API, 68 tests, Docker + Hugging Face Spaces deploy, CI, smoke test, React UI |
+| 🚀 **Ships like a product** | Typed REST API, 109 tests, Docker + Hugging Face Spaces deploy, CI, smoke test, React UI |
 | 📄 **Research-grade** | An IEEE manuscript with 11 figures generated from the real trained models |
 
 ---
@@ -55,7 +84,7 @@ It is engineered like a product, not a notebook: typed APIs, 68 automated tests,
 ## 🖥️ The platform
 
 > _Add a screenshot of the running dashboard here:_ `docs/assets/dashboard.png`
-> The React UI ships a Dashboard, Digital Twin, and a dedicated page for each of the 13 modules, with light/dark themes, Recharts visualizations, and Framer Motion transitions.
+> The server shows the React app at `/`. The older single-page version is at `/classic`, and the API docs are at `/docs`.
 
 <div align="center">
 <img src="docs/assets/disease_gradcam.png" width="49%" alt="Grad-CAM disease diagnosis"/>
@@ -68,7 +97,7 @@ It is engineered like a product, not a notebook: typed APIs, 68 automated tests,
 
 ##  Architecture
 
-A **modular monolith**: a single FastAPI gateway fronts thirteen self-contained Python packages, each with its own pipeline and tests. Models load lazily to bound memory. Only weather, commodity prices, and the optional LLM call out to external services.
+A **modular monolith**: a single FastAPI gateway fronts thirteen self-contained Python packages, each with its own pipeline and tests. Models load lazily to bound memory. Only weather, mandi prices, and the optional LLM call out to external services.
 
 ```mermaid
 flowchart TD
@@ -90,6 +119,8 @@ flowchart TD
     AG & CV & EC --> M[(Models & artifacts<br/>.pkl / .pt / .csv)]
     EN --> EXT1[Open-Meteo API]
     EC --> EXT2[World Bank prices]
+    GW --> IN[India: places · MSP · mandi prices]
+    IN --> EXT4[Agmarknet]
     AS --> EXT3[LLM API]
 ```
 
@@ -231,6 +262,7 @@ agri-intelligence/
 ├── yield_pred/ fertilizer/ profit/ market/   Agronomy + economics
 ├── carbon/ twin/ schemes/ dashboards/         Sustainability · twin · schemes · dashboards
 ├── assistant/         Multilingual tool-calling LLM assistant
+├── india/             States, districts, crops, MSP and live mandi prices
 ├── satellite/         Sentinel-2 / Google Earth Engine script
 ├── data/  models/  reports/      Artifacts + metrics loaded at runtime
 ├── frontend/          React + TypeScript SPA
@@ -247,12 +279,12 @@ Service packages sit at the top level by design — they import one another by n
 ##  Testing & reproducibility
 
 ```bash
-pytest -m "not network"          # 68 tests across all modules
+pytest -m "not network"          # 109 tests across all modules
 python scripts/smoke_test.py     # hit every endpoint end-to-end and assert 200
 python -m paper.make_figures     # regenerate every paper figure from the real models
 ```
 
-- **68 automated tests**, model-loading guarded so they stay green on a fresh checkout.
+- **109 automated tests**, model-loading guarded so they stay green on a fresh checkout.
 - A **smoke test** that boots the app and verifies every module endpoint.
 - Every figure, table, ablation, and significance test in the paper is regenerated from versioned artifacts.
 

@@ -28,7 +28,8 @@ port 8000 — exactly what Spaces expects.
    `https://<user>-<space-name>.hf.space`.
 3. **Set the LLM key** (for the assistant): Space → Settings → **Secrets** →
    add `NVIDIA_API_KEY`. Without it, `/assistant` returns a clean 503; every other
-   module works regardless.
+   module works regardless. Add `DATA_GOV_IN_API_KEY` the same way to have backup
+   mandi prices. The upload script never sends your local `.env` file.
 4. **Verify the live deployment** with the same smoke test:
    ```bash
    python scripts/smoke_test.py --base-url https://<user>-<space-name>.hf.space
@@ -55,9 +56,9 @@ docker compose run --rm smoke        # asserts every endpoint (LLM skipped)
 ## CI
 
 [.github/workflows/ci.yml](.github/workflows/ci.yml) runs the test suite
-(`pytest -m "not network"`) then builds the image and smoke-tests every endpoint.
-It activates once this repo is pushed to GitHub. (Commit model artifacts via Git
-LFS so the `docker-smoke` job's image contains them.)
+(`pytest -m "not network"`) then builds the image and smoke-tests every endpoint
+that needs no outside service (live weather and the LLM are skipped). It runs on
+pull requests and on pushes to `main`.
 
 ## What "production-ready" means here, honestly
 
