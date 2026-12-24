@@ -53,6 +53,12 @@ CHECKS = [
     ("GET",  "/twin/crops",          "local", None, None),
     ("GET",  "/dashboard/region-stats", "local", None, None),
 
+    ("GET",  "/india/reference",     "local", None, None),
+    ("GET",  "/india/msp",           "local", None, {"crop": "wheat"}),
+    ("GET",  "/india/yield",         "local", None,
+        {"crop": "paddy", "state": "Telangana", "district": "Warangal"}),
+    ("GET",  "/india/climate",       "external", None, {"lat": 17.97, "lon": 79.59}),
+
     ("POST", "/predict-disease",     "model+upload", None, {"top_k": 3}),
 
     ("GET",  "/weather",             "external", None, {"lat": 17.38, "lon": 78.48, "days": 5}),
@@ -60,6 +66,7 @@ CHECKS = [
         {"crop": "rice", "lat": 17.38, "lon": 78.48, "days": 7}),
     ("POST", "/dashboard/farm",      "external",
         {"lat": 17.38, "lon": 78.48, "crop": "rice", "area_ha": 2}, None),
+    ("GET",  "/india/mandi-prices",  "external", None, {"crop": "wheat", "state": "Punjab"}),
     ("POST", "/twin/simulate",       "external", TWIN, None),
     ("POST", "/twin/compare",        "external", TWIN, None),
 

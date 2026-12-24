@@ -20,14 +20,16 @@ os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 import lightgbm  # noqa: F401,E402
 import torch  # noqa: F401,E402
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from api.pipeline import FEATURE_ORDER, get_recommender
 
 _STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+_SPA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static_app")
 
 app = FastAPI(
     title="Crop Recommendation API",
@@ -45,6 +47,20 @@ app.add_middleware(
 )
 
 
+# Pages of the React app. Some share a path with an API route (/weather), so a
+# browser opening the bare address gets the app and API calls get JSON.
+_SPA_PAGES = {"/twin", "/crop", "/disease", "/weather", "/irrigation", "/yield", "/fertilizer",
+              "/profit", "/market", "/schemes", "/sustainability", "/assistant"}
+
+
+@app.middleware("http")
+async def serve_app_pages(request: Request, call_next):
+    if (request.method == "GET" and request.url.path in _SPA_PAGES and not request.url.query
+            and "text/html" in request.headers.get("accept", "")):
+        return FileResponse(os.path.join(_SPA, "index.html"))
+    return await call_next(request)
+
+
 class SoilClimateInput(BaseModel):
     # Bounds are physically-plausible limits; values outside a model's *training*
     # range are additionally flagged in the response's `input_check`.
@@ -59,8 +75,71 @@ class SoilClimateInput(BaseModel):
 
 @app.get("/", include_in_schema=False)
 def home() -> FileResponse:
-    """Serve the interactive web UI."""
+    """Serve the React app (built from frontend/)."""
+    return FileResponse(os.path.join(_SPA, "index.html"))
+
+
+@app.get("/classic", include_in_schema=False)
+def classic() -> FileResponse:
+    """The earlier single-page UI."""
     return FileResponse(os.path.join(_STATIC, "index.html"))
+
+
+app.mount("/assets", StaticFiles(directory=os.path.join(_SPA, "assets")), name="assets")
+
+
+@app.get("/india/reference")
+def india_reference() -> dict:
+    """States with their districts, the crops with mandi data, and today's season."""
+    from india import reference
+    return {"states": reference.places(), "crops": reference.crops(),
+            "season": reference.current_season()}
+
+
+@app.get("/india/msp")
+def india_msp(crop: str) -> dict:
+    """Minimum Support Price in force today (INR/quintal) and the next one."""
+    from india import reference
+    try:
+        return reference.msp(crop)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/india/mandi-prices")
+def india_mandi_prices(crop: str, state: str, district: str | None = None) -> dict:
+    """Latest mandi prices for a crop in a state over the past week."""
+    from india import mandi, reference
+    if state not in reference.places():
+        raise HTTPException(status_code=400, detail=f"Unknown state '{state}'.")
+    try:
+        return mandi.prices(crop, state, district)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    except mandi.MandiUnavailable as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+
+@app.get("/india/yield")
+def india_yield(crop: str, state: str, district: str | None = None) -> dict:
+    """Past average yield for a crop in a district, or in its state if not recorded."""
+    from india import reference, yields
+    if state not in reference.places():
+        raise HTTPException(status_code=400, detail=f"Unknown state '{state}'.")
+    try:
+        return yields.average(crop, state, district)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/india/climate")
+def india_climate(lat: float = Query(ge=6, le=38), lon: float = Query(ge=68, le=98)) -> dict:
+    """25-year average temperature, humidity and rain for each cropping season."""
+    from india import climate
+    try:
+        return climate.normals(lat, lon)
+    except climate.ClimateUnavailable as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
 
 
 @app.get("/health")
@@ -97,6 +176,8 @@ class FertilizerInput(BaseModel):
     soil_n: float = Field(0.0, description="Soil-available N (kg/ha)", examples=[30])
     soil_p2o5: float = Field(0.0, description="Soil-available P2O5 (kg/ha)", examples=[15])
     soil_k2o: float = Field(0.0, description="Soil-available K2O (kg/ha)", examples=[20])
+    soil_rating: dict[Literal["N", "P2O5", "K2O"], Literal["low", "medium", "high"]] | None = Field(
+        None, description="Soil Health Card ratings; replaces the soil_* numbers.")
 
 
 class YieldQuery(BaseModel):
@@ -130,10 +211,21 @@ class ProfitInput(BaseModel):
         None, description="If set, price_per_ton is pulled from the market forecaster.")
 
 
+class FarmContext(BaseModel):
+    """The farm saved in the app, so the farmer need not repeat it."""
+    state: str = Field(..., max_length=60)
+    district: str = Field(..., max_length=60)
+    lat: float = Field(..., ge=-90, le=90)
+    lon: float = Field(..., ge=-180, le=180)
+    crop: str = Field(..., max_length=40)
+    acres: float = Field(..., gt=0, le=100000)
+
+
 class AssistantInput(BaseModel):
     message: str = Field(..., examples=["What is the best time to sell wheat?"])
     history: list[dict] | None = Field(
         None, description="Prior [{role, content}] turns for multi-turn chat.")
+    farm: FarmContext | None = None
 
 
 @app.post("/assistant")
@@ -143,10 +235,11 @@ def assistant(payload: AssistantInput) -> dict:
     from assistant.service import ask
     import requests as _rq
     try:
-        return ask(payload.message, payload.history)
+        return ask(payload.message, payload.history,
+                   farm=payload.farm.model_dump() if payload.farm else None)
     except LLMConfigError as exc:
         raise HTTPException(status_code=503, detail=str(exc))
-    except (_rq.Timeout, _rq.HTTPError) as exc:
+    except _rq.RequestException as exc:
         raise HTTPException(
             status_code=503,
             detail=f"LLM endpoint unavailable/slow (likely rate-limited): {exc}. "
@@ -195,7 +288,7 @@ def recommend_fertilizer(payload: FertilizerInput) -> dict:
     from fertilizer.service import get_advisor
     return get_advisor().recommend(
         payload.crop, payload.area_ha,
-        payload.soil_n, payload.soil_p2o5, payload.soil_k2o)
+        payload.soil_n, payload.soil_p2o5, payload.soil_k2o, payload.soil_rating)
 
 
 @app.get("/fertilizer-crops")
@@ -355,12 +448,14 @@ def sustainability(payload: SustainabilityInput) -> dict:
 @app.get("/irrigation-schedule")
 def irrigation_schedule(crop: str, lat: float, lon: float, area_ha: float = 1.0,
                         stage: str = "mid", soil_type: str = "loamy", days: int = 7,
-                        initial_depletion_mm: float = 0.0) -> dict:
+                        initial_depletion_mm: float = 0.0,
+                        days_since_watering: int = Query(default=0, ge=0, le=60)) -> dict:
     """FAO-56 irrigation schedule + water quantity + savings for a field."""
     from irrigation.service import get_advisor
     try:
         return get_advisor().schedule(
-            crop, lat, lon, area_ha, stage, soil_type, days, initial_depletion_mm)
+            crop, lat, lon, area_ha, stage, soil_type, days, initial_depletion_mm,
+            days_since_watering)
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"Weather provider error: {exc}")
 

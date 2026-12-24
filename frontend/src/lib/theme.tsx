@@ -3,12 +3,12 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 type Theme = "light" | "dark";
 interface ThemeCtx { theme: Theme; toggle: () => void; }
 
-const Ctx = createContext<ThemeCtx>({ theme: "dark", toggle: () => {} });
+const Ctx = createContext<ThemeCtx>({ theme: "light", toggle: () => {} });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem("agri-theme") as Theme | null;
-    return saved ?? "dark";
+    return saved ?? "light"; // easier to read in sunlight
   });
 
   useEffect(() => {
