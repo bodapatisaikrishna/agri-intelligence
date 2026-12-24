@@ -61,6 +61,12 @@ class SchemeAdvisor:
             if e.get("excludes_income_tax_payers") and is_income_tax_payer:
                 ok = False
 
+            if "state" in e:
+                if state == e["state"]:
+                    reasons.append(f"farming in {state}")
+                else:
+                    ok = False
+
             if e.get("needs_crop"):
                 if not crop:
                     ok = False

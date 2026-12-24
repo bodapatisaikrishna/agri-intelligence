@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "note": "Summaries of major Indian central government agriculture schemes for guidance only. Benefit amounts, premium rates and eligibility rules change over time and vary by state — always confirm on the official portal before acting. Figures reflect widely published scheme parameters.",
+    "note": "Summaries of major central and some state agriculture schemes for guidance only. State payments are sometimes delayed. Benefit amounts, premium rates and eligibility rules change over time and vary by state — always confirm on the official portal before acting. Figures reflect widely published scheme parameters.",
     "country": "India",
     "categories": {
       "marginal": "landholding <= 1 ha",
@@ -82,6 +82,51 @@
       "eligibility": {"needs_crop": true},
       "how_to_apply": "Register at the nearest e-NAM mandi with ID and bank details.",
       "url": "https://enam.gov.in"
+    },
+    {
+      "id": "rythu_bharosa",
+      "name": "Rythu Bharosa (Telangana)",
+      "benefit": "₹12,000 per acre per year for cultivable land, paid in two parts of ₹6,000 (Vanakalam and Yasangi).",
+      "type": "income_support",
+      "eligibility": {"landholding_required": true, "state": "Telangana"},
+      "how_to_apply": "Paid from Bhu Bharati land records. Ask your Agriculture Extension Officer (AEO) if you were left out.",
+      "url": "https://rythubharosa.telangana.gov.in"
+    },
+    {
+      "id": "annadata_sukhibhava",
+      "name": "Annadata Sukhibhava (Andhra Pradesh)",
+      "benefit": "₹20,000 per year per family: ₹14,000 from the state plus ₹6,000 PM-KISAN.",
+      "type": "income_support",
+      "eligibility": {"landholding_required": true, "state": "Andhra Pradesh", "excludes_income_tax_payers": true},
+      "how_to_apply": "No separate application; it follows PM-KISAN records. Check your status on the portal or at the Rythu Seva Kendra.",
+      "url": "https://annadathasukhibhava.ap.gov.in"
+    },
+    {
+      "id": "namo_shetkari",
+      "name": "Namo Shetkari Mahasanman Nidhi (Maharashtra)",
+      "benefit": "₹6,000 per year in three parts of ₹2,000, on top of PM-KISAN.",
+      "type": "income_support",
+      "eligibility": {"landholding_required": true, "state": "Maharashtra", "excludes_income_tax_payers": true},
+      "how_to_apply": "PM-KISAN beneficiaries are covered. Keep your PM-KISAN eKYC and bank details up to date.",
+      "url": "https://nsmny.mahait.org"
+    },
+    {
+      "id": "mp_kisan_kalyan",
+      "name": "Mukhyamantri Kisan Kalyan Yojana (Madhya Pradesh)",
+      "benefit": "₹6,000 per year in three parts of ₹2,000, on top of PM-KISAN.",
+      "type": "income_support",
+      "eligibility": {"landholding_required": true, "state": "Madhya Pradesh", "excludes_income_tax_payers": true},
+      "how_to_apply": "For PM-KISAN beneficiaries. Ask your Patwari or check the SAARA portal.",
+      "url": "https://saara.mp.gov.in"
+    },
+    {
+      "id": "cm_kisan_odisha",
+      "name": "CM-KISAN (Odisha)",
+      "benefit": "₹4,000 per year in two parts for small and marginal farmers.",
+      "type": "income_support",
+      "eligibility": {"landholding_required": true, "state": "Odisha", "excludes_income_tax_payers": true, "category_in": ["marginal", "small"]},
+      "how_to_apply": "Register your land on the Krushak Odisha portal, then apply.",
+      "url": "https://krushak.odisha.gov.in"
     }
   ]
 }

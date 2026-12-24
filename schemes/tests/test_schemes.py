@@ -45,3 +45,16 @@ def test_every_matched_scheme_has_reason_and_url():
     for s in a.eligible(0.8, crop="rice", wants_insurance=True)["eligible_schemes"]:
         assert s["why_eligible"]
         assert s["url"].startswith("http")
+
+
+def test_state_schemes_only_for_that_state():
+    a = get_advisor()
+    assert "rythu_bharosa" in _ids(a.eligible(1.0, state="Telangana"))
+    assert "rythu_bharosa" not in _ids(a.eligible(1.0, state="Odisha"))
+    assert "rythu_bharosa" not in _ids(a.eligible(1.0))
+
+
+def test_scheme_states_are_real_states():
+    from india.reference import places
+    for s in get_advisor().schemes:
+        assert s["eligibility"].get("state", "Telangana") in places()
